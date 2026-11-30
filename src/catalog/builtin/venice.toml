@@ -205,6 +205,19 @@ pricing = { input_usd_micros_per_million = 1875000, output_usd_micros_per_millio
 [providers.venice.models."gemini-4-hydrogen".metadata.agent]
 profile = "gemini"
 
+# Muse Wonder, Meta's frontier reasoning model, was added on 2026-11-30 from
+# GET /api/v1/models (id, limits, image and audio input, effort options,
+# prices). Its id is Meta's versioned name, `muse-wonder-1.0`; Venice's is
+# `muse-wonder`. Venice also lists video input and a `none` effort, which the
+# catalog has no field for.
+[providers.venice.models."muse-wonder-1.0"]
+display_name = "Muse Wonder"
+api_model = "muse-wonder"
+limits = { context_tokens = 1048576, max_output_tokens = 131072 }
+capabilities = { text = true, images = true, audio = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false }, reasoning_effort = { minimal = false, low = true, medium = true, high = true, xhigh = false, max = true } }
+protocol_options = { reasoning_effort_levels = true }
+pricing = { input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 25000000, cached_input_usd_micros_per_million = 250000 }
+
 [providers.venice.models."deepseek-v4-pro"]
 display_name = "DeepSeek V4 Pro"
 aliases = ["deepseek-pro"]
