@@ -6,6 +6,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- The built-in catalog adds Grok 4.7 (`grok-4.7`, Venice's `grok-4-7`) to
+  Venice, from Venice's live model listing on 2026-11-30. `grok` still names
+  Grok 4.6.
+
 - The built-in catalog adds Muse Wonder (`muse-wonder-1.0`, Venice's
   `muse-wonder`) to Venice, from Venice's live model listing on 2026-11-30.
 

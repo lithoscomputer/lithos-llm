@@ -108,6 +108,19 @@ capabilities = { text = true, images = true, tools = true, response_format = { j
 protocol_options = { reasoning_effort_levels = true }
 pricing = { input_usd_micros_per_million = 2270000, output_usd_micros_per_million = 6800000, cached_input_usd_micros_per_million = 570000 }
 
+# Grok 4.7 was added on 2026-11-30 from GET /api/v1/models (id, limits,
+# image input, effort options, prices), which lists the same limits,
+# capabilities, and prices as Grok 4.6. `grok` stays Grok 4.6's alias, as it is
+# on Vercel and OpenRouter.
+[providers.venice.models."grok-4.7"]
+display_name = "Grok 4.7"
+aliases = ["grok47", "grok-47"]
+api_model = "grok-4-7"
+limits = { context_tokens = 500000, max_output_tokens = 200000 }
+capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
+protocol_options = { reasoning_effort_levels = true }
+pricing = { input_usd_micros_per_million = 2270000, output_usd_micros_per_million = 6800000, cached_input_usd_micros_per_million = 570000 }
+
 [providers.venice.models."glm-5.3"]
 display_name = "GLM 5.3"
 aliases = ["glm", "glm5", "glm53", "glm5.3", "glm-5-3"]
