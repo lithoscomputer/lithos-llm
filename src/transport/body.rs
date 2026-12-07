@@ -1,11 +1,13 @@
 //! Response bodies: bounded reads, JSON decoding, and error bodies.
 
-use reqwest::Response as HttpResponse;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
 use reqwest::header::HeaderMap;
+use reqwest::{Response as HttpResponse, StatusCode};
 use serde_json::Value;
 
 use super::classify;
-use super::headers::rate_limits;
+use super::headers::{rate_limit_reset_wait, rate_limits};
 use crate::catalog::CatalogProvider;
 use crate::types::{Error, ErrorKind, RateLimits, RetryClassification, limit_error};
 
@@ -103,11 +105,20 @@ pub(super) async fn http_error(
     body_limit: usize,
 ) -> Error {
     let status = response.status();
-    let retry_after = response
-        .headers()
+    let headers = response.headers();
+    // `Retry-After` comes first. A 429 without one may still say when the
+    // spent allowance resets, as Venice's per-minute limits do.
+    let advised = headers
         .get("retry-after")
         .and_then(|value| value.to_str().ok())
-        .map(ToOwned::to_owned);
+        .and_then(classify::parse_retry_after)
+        .or_else(|| {
+            if status != StatusCode::TOO_MANY_REQUESTS {
+                return None;
+            }
+            let now = SystemTime::now().duration_since(UNIX_EPOCH).ok()?;
+            rate_limit_reset_wait(headers, now)
+        });
     let data = match bounded_body(response, provider, body_limit).await {
         Ok(body) => error_body(&String::from_utf8_lossy(&body)),
         Err(error) if error.kind() == ErrorKind::ResourceLimit => {
@@ -115,12 +126,7 @@ pub(super) async fn http_error(
         }
         Err(_) => None,
     };
-    provider_error(
-        provider,
-        Some(status.as_u16()),
-        data,
-        retry_after.as_deref(),
-    )
+    provider_error(provider, Some(status.as_u16()), data, advised)
 }
 
 /// The most characters of a non-JSON error body an error message keeps.
@@ -153,14 +159,14 @@ pub(crate) fn provider_error(
     provider: &CatalogProvider,
     status: Option<u16>,
     data: Option<Value>,
-    retry_after: Option<&str>,
+    advised: Option<Duration>,
 ) -> Error {
     let (message, code) = classify::extract(data.as_ref());
     let fallback = match status {
         Some(status) => format!("returned HTTP status {status}"),
         None => "returned a stream error".to_owned(),
     };
-    classify::classify(status, code.as_deref(), message.as_deref(), retry_after).into_error(
+    classify::classify(status, code.as_deref(), message.as_deref(), advised).into_error(
         provider.id(),
         status,
         data,

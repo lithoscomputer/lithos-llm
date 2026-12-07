@@ -67,7 +67,9 @@ impl RetryPolicy {
     /// it asked for. A longer one stops the retries: the provider has said
     /// the call cannot succeed soon, so the caller decides what to do rather
     /// than the policy re-sending against explicit guidance. The default cap
-    /// is 60 seconds.
+    /// is 60 seconds. A 429 without `Retry-After` whose rate-limit headers
+    /// say when the spent allowance resets advises that wait, under the same
+    /// cap.
     pub fn retry_after_cap(mut self, cap: Duration) -> Self {
         self.retry_after_cap = cap;
         self

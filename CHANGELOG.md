@@ -6,6 +6,15 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- A 429 that sends no `Retry-After` now advises the wait until its spent
+  rate-limit allowance resets, read from the `x-ratelimit-reset-*` and
+  `anthropic-ratelimit-*-reset` headers, so `RetryMiddleware` waits for the
+  reset instead of backing off for milliseconds. With both allowances spent
+  it waits for the later reset. The headers may be Go durations (OpenAI),
+  RFC 3339 instants (Anthropic), epoch milliseconds (Venice's per-minute
+  limits), epoch seconds, or seconds to wait. The wait is
+  `Error::retry_after`, and the 60-second `Retry-After` cap applies to it.
+
 - The built-in catalog adds Grok 4.7 (`grok-4.7`, Venice's `grok-4-7`) to
   Venice, from Venice's live model listing on 2026-11-30. `grok` still names
   Grok 4.6.
