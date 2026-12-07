@@ -8,9 +8,11 @@
 //! [`HeaderMap`].
 
 use std::collections::BTreeMap;
+use std::time::Duration;
 
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use reqwest::header::{DATE, HeaderMap, HeaderName, HeaderValue};
 
+use super::classify::{parse_http_date, parse_rate_limit_reset};
 use crate::catalog::{AuthScheme, ProviderId};
 use crate::credentials::{CredentialHeader, Credentials, HttpAuthentication, SecretValue};
 use crate::types::{Error, ErrorKind, RateLimits};
@@ -48,6 +50,49 @@ pub(super) fn rate_limits(headers: &HeaderMap) -> Option<RateLimits> {
         ]),
     };
     (limits != RateLimits::default()).then_some(limits)
+}
+
+/// The wait until a spent allowance resets, read from the rate-limit headers:
+/// the latest reset among the allowances the response reports as spent
+/// (`remaining` of 0). A response that reports no spent allowance advises no
+/// wait, because its resets say nothing about the limit that was hit.
+///
+/// An absolute reset is measured against the provider's clock, read from the
+/// response's `Date` header, so a skewed local clock does not stretch or
+/// shrink the wait. `local_now` is this machine's time since the Unix epoch.
+///
+/// This is the advised wait for a 429 that sends no `Retry-After`, such as
+/// Venice's per-minute request and token limits.
+pub(super) fn rate_limit_reset_wait(headers: &HeaderMap, local_now: Duration) -> Option<Duration> {
+    let limits = rate_limits(headers)?;
+    let now = provider_now(headers, local_now);
+    [
+        (limits.request_remaining, limits.request_reset),
+        (limits.token_remaining, limits.token_reset),
+    ]
+    .iter()
+    .filter(|(remaining, _)| *remaining == Some(0))
+    .filter_map(|(_, reset)| parse_rate_limit_reset(reset.as_deref()?, now))
+    .max()
+}
+
+/// The provider's time since the Unix epoch when it sent the response.
+///
+/// `Date` has whole seconds, so the provider's clock was somewhere in that
+/// second: the local clock is kept when it falls inside it, and otherwise
+/// replaced by the nearer end. Without a readable `Date`, the local clock
+/// stands.
+fn provider_now(headers: &HeaderMap, local_now: Duration) -> Duration {
+    let Some(date) = headers
+        .get(DATE)
+        .and_then(|value| value.to_str().ok())
+        .and_then(parse_http_date)
+        .and_then(|seconds| u64::try_from(seconds).ok())
+        .map(Duration::from_secs)
+    else {
+        return local_now;
+    };
+    local_now.clamp(date, date + Duration::from_secs(1))
 }
 
 fn header_u64(headers: &HeaderMap, names: &[&str]) -> Option<u64> {
@@ -283,10 +328,13 @@ fn scheme_mismatch(provider: &ProviderId) -> Error {
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
+    use std::time::Duration;
 
     use reqwest::header::{HeaderMap, HeaderValue};
 
-    use super::{credential_headers, default_header_map, merge_headers, rate_limits};
+    use super::{
+        credential_headers, default_header_map, merge_headers, rate_limit_reset_wait, rate_limits,
+    };
     use crate::catalog::{AuthScheme, ProviderId};
     use crate::credentials::{
         CredentialHeader, Credentials, HttpAuthentication, HttpCredentials, SecretValue,
@@ -455,6 +503,100 @@ mod tests {
 
         assert_eq!(limits.request_reset.as_deref(), Some("6m0s"));
         assert_eq!(limits.token_reset.as_deref(), Some("1.5s"));
+    }
+
+    #[test]
+    fn waits_for_the_latest_reset_of_a_spent_allowance() {
+        let now = Duration::from_secs(1_796_655_600);
+        let headers = |pairs: &[(&'static str, &'static str)]| {
+            let mut headers = HeaderMap::new();
+            for (name, value) in pairs {
+                headers.insert(*name, HeaderValue::from_static(value));
+            }
+            headers
+        };
+
+        // Venice: both allowances spent, resets in epoch milliseconds.
+        let venice = headers(&[
+            ("x-ratelimit-remaining-requests", "0"),
+            ("x-ratelimit-reset-requests", "1796655620000"),
+            ("x-ratelimit-remaining-tokens", "0"),
+            ("x-ratelimit-reset-tokens", "1796655640000"),
+        ]);
+        assert_eq!(
+            rate_limit_reset_wait(&venice, now),
+            Some(Duration::from_secs(40))
+        );
+
+        // Only the token allowance is spent: the request allowance's later
+        // reset does not hold the retry back.
+        let tokens = headers(&[
+            ("x-ratelimit-remaining-requests", "4999"),
+            ("x-ratelimit-reset-requests", "6m0s"),
+            ("x-ratelimit-remaining-tokens", "0"),
+            ("x-ratelimit-reset-tokens", "20s"),
+        ]);
+        assert_eq!(
+            rate_limit_reset_wait(&tokens, now),
+            Some(Duration::from_secs(20))
+        );
+
+        // No allowance reported as spent: the resets say nothing about the
+        // limit that was hit.
+        let unreported = headers(&[
+            ("x-ratelimit-remaining-requests", "4999"),
+            ("x-ratelimit-reset-requests", "6m0s"),
+            ("x-ratelimit-reset-tokens", "20s"),
+        ]);
+        assert_eq!(rate_limit_reset_wait(&unreported, now), None);
+
+        assert_eq!(rate_limit_reset_wait(&HeaderMap::new(), now), None);
+    }
+
+    #[test]
+    fn measures_an_absolute_reset_against_the_providers_clock() {
+        // The provider's clock reads 2100-01-01T00:00:00Z, and the reset is
+        // 40 seconds after that.
+        let spent = |date: Option<&'static str>| {
+            let mut headers = HeaderMap::new();
+            headers.insert(
+                "x-ratelimit-remaining-tokens",
+                HeaderValue::from_static("0"),
+            );
+            headers.insert(
+                "x-ratelimit-reset-tokens",
+                HeaderValue::from_static("4102444840000"),
+            );
+            if let Some(date) = date {
+                headers.insert("date", HeaderValue::from_static(date));
+            }
+            headers
+        };
+        let dated = spent(Some("Fri, 01 Jan 2100 00:00:00 GMT"));
+        let provider = Duration::from_secs(4_102_444_800);
+
+        // A local clock five minutes behind or ahead does not change the wait.
+        let behind = Duration::from_secs(4_102_444_500);
+        let ahead = Duration::from_secs(4_102_445_100);
+        for local in [behind, ahead] {
+            let wait = rate_limit_reset_wait(&dated, local).expect("the reset is ahead");
+            assert!(
+                wait >= Duration::from_secs(39) && wait <= Duration::from_secs(40),
+                "{wait:?}"
+            );
+        }
+
+        // A local clock inside the `Date` second keeps its precision.
+        assert_eq!(
+            rate_limit_reset_wait(&dated, provider + Duration::from_millis(250)),
+            Some(Duration::from_millis(39_750))
+        );
+
+        // Without `Date`, the local clock is all there is.
+        assert_eq!(
+            rate_limit_reset_wait(&spent(None), behind),
+            Some(Duration::from_secs(340))
+        );
     }
 
     #[test]

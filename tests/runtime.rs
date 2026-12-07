@@ -714,6 +714,66 @@ async fn retry_stops_when_retry_after_exceeds_the_cap() -> Result<(), Box<dyn St
     Ok(())
 }
 
+#[tokio::test(start_paused = true)]
+async fn advised_waits_have_their_own_attempt_budget() -> Result<(), Box<dyn StdError>> {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let client = throttled_client(
+        &calls,
+        usize::MAX,
+        || throttled_error(Duration::from_secs(1)),
+        // Two sends for failures that advise nothing; four for these.
+        RetryPolicy::exponential()
+            .max_attempts(2)
+            .max_advised_attempts(4),
+    )?;
+
+    let started = Instant::now();
+    let error = client
+        .complete(request()?)
+        .await
+        .expect_err("the provider never stops throttling");
+
+    assert_eq!(error.kind(), ErrorKind::RateLimit);
+    assert_eq!(calls.load(Ordering::SeqCst), 4);
+    assert_eq!(started.elapsed(), Duration::from_secs(3));
+    Ok(())
+}
+
+#[tokio::test(start_paused = true)]
+async fn advised_waits_do_not_spend_the_computed_backoff_budget() -> Result<(), Box<dyn StdError>> {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let failures = Arc::new(AtomicUsize::new(0));
+    // Four throttled answers that advise a wait, then a network that stays
+    // down.
+    let client = throttled_client(
+        &calls,
+        usize::MAX,
+        move || {
+            if failures.fetch_add(1, Ordering::SeqCst) < 4 {
+                throttled_error(Duration::from_secs(10))
+            } else {
+                retryable_error()
+            }
+        },
+        RetryPolicy::exponential()
+            .max_attempts(2)
+            .initial_delay(Duration::from_millis(100)),
+    )?;
+
+    let started = Instant::now();
+    let error = client
+        .complete(request()?)
+        .await
+        .expect_err("the network stays down");
+
+    // The four advised waits spent nothing of the two sends the network
+    // failures get: the first network failure is still retried, once.
+    assert_eq!(error.kind(), ErrorKind::Network);
+    assert_eq!(calls.load(Ordering::SeqCst), 6);
+    assert_eq!(started.elapsed(), Duration::from_millis(40_100));
+    Ok(())
+}
+
 /// Records every retry the retry middleware reports.
 #[derive(Default)]
 struct RetryRecorder {

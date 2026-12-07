@@ -19,30 +19,57 @@ use crate::types::{
 /// The longest `Retry-After` this policy honors by default.
 const DEFAULT_RETRY_AFTER_CAP: Duration = Duration::from_secs(60);
 
+/// How many times this policy sends one request by default when the provider
+/// answers each failure with a wait the policy follows.
+const DEFAULT_ADVISED_ATTEMPTS: u32 = 30;
+
 /// Same-route retry settings.
 #[derive(Clone, Copy, Debug)]
 #[must_use]
 pub struct RetryPolicy {
-    max_attempts:    u32,
-    initial_delay:   Duration,
-    max_delay:       Duration,
-    retry_after_cap: Duration,
-    jitter:          bool,
+    max_attempts:     u32,
+    advised_attempts: u32,
+    initial_delay:    Duration,
+    max_delay:        Duration,
+    retry_after_cap:  Duration,
+    jitter:           bool,
 }
 
 impl RetryPolicy {
     pub fn exponential() -> Self {
         Self {
-            max_attempts:    3,
-            initial_delay:   Duration::from_millis(100),
-            max_delay:       Duration::from_secs(5),
-            retry_after_cap: DEFAULT_RETRY_AFTER_CAP,
-            jitter:          false,
+            max_attempts:     3,
+            advised_attempts: DEFAULT_ADVISED_ATTEMPTS,
+            initial_delay:    Duration::from_millis(100),
+            max_delay:        Duration::from_secs(5),
+            retry_after_cap:  DEFAULT_RETRY_AFTER_CAP,
+            jitter:           false,
         }
     }
 
+    /// Sets how many times one request is sent when its failures advise no
+    /// wait, so the policy computes the backoff itself. The default is 3.
+    ///
+    /// Failures that advise a wait the policy follows have their own budget,
+    /// [`max_advised_attempts`](Self::max_advised_attempts), and do not spend
+    /// this one. A policy that must send each request once sets both to 1.
     pub fn max_attempts(mut self, attempts: u32) -> Self {
         self.max_attempts = attempts.max(1);
+        self
+    }
+
+    /// Sets how many times one request is sent when the provider answers
+    /// each failure with a wait the policy follows: a `Retry-After`, or a
+    /// rate-limit reset, within [`retry_after_cap`](Self::retry_after_cap).
+    /// The default is 30.
+    ///
+    /// The provider has said when the request can succeed, so waiting as told
+    /// is worth more attempts than guessing is: a rate limit can take several
+    /// windows to clear when many callers share it. These failures do not
+    /// spend [`max_attempts`](Self::max_attempts), and the failures that
+    /// budget covers do not spend this one.
+    pub fn max_advised_attempts(mut self, attempts: u32) -> Self {
+        self.advised_attempts = attempts.max(1);
         self
     }
 
@@ -67,7 +94,9 @@ impl RetryPolicy {
     /// it asked for. A longer one stops the retries: the provider has said
     /// the call cannot succeed soon, so the caller decides what to do rather
     /// than the policy re-sending against explicit guidance. The default cap
-    /// is 60 seconds.
+    /// is 60 seconds. A 429 without `Retry-After` whose rate-limit headers
+    /// say when the spent allowance resets advises that wait, under the same
+    /// cap.
     pub fn retry_after_cap(mut self, cap: Duration) -> Self {
         self.retry_after_cap = cap;
         self
@@ -83,25 +112,46 @@ impl RetryPolicy {
         self
     }
 
+    /// The wait `error` advises, when this policy follows it: the error is
+    /// retryable and its `Retry-After` or rate-limit reset is within
+    /// [`retry_after_cap`](Self::retry_after_cap).
+    ///
+    /// A failure with such a wait spends the
+    /// [`max_advised_attempts`](Self::max_advised_attempts) budget; any other
+    /// failure spends [`max_attempts`](Self::max_attempts).
+    pub fn advised_wait(self, error: &Error) -> Option<Duration> {
+        error
+            .retry_after()
+            .filter(|retry_after| *retry_after <= self.retry_after_cap)
+    }
+
     /// The wait before the next attempt, or `None` when this failure ends the
     /// retries.
     ///
-    /// `attempt` is the attempt that just failed, counted from 1. `None`
-    /// covers all three refusals: a spent attempt budget, an error that
-    /// repeating cannot fix, and a `Retry-After` longer than the cap.
+    /// `attempt` counts the failures that spend the same budget as this one,
+    /// this one included, from 1: the failures with an
+    /// [`advised_wait`](Self::advised_wait) when this failure has one, and
+    /// the other failures when it has none. `None` covers all three refusals:
+    /// a spent budget, an error that repeating cannot fix, and a
+    /// `Retry-After` longer than the cap.
     ///
     /// This is the whole retry decision, so an application that must own its
     /// own retry loop — for example to replay a turn after a stream already
     /// delivered visible output, which no middleware can do — can drive that
-    /// loop with the same policy the [`RetryMiddleware`] uses.
+    /// loop with the same policy the [`RetryMiddleware`] uses. A loop that
+    /// passes its total attempt count instead of one count for each budget
+    /// stops sooner than the middleware does, never later.
     pub fn next_delay(self, attempt: u32, error: &Error) -> Option<Duration> {
-        if attempt >= self.max_attempts
-            || matches!(error.retry_classification(), RetryClassification::Never)
-        {
+        if matches!(error.retry_classification(), RetryClassification::Never) {
             return None;
         }
-        if let Some(retry_after) = error.retry_after() {
-            return (retry_after <= self.retry_after_cap).then_some(retry_after);
+        if error.retry_after().is_some() {
+            return self
+                .advised_wait(error)
+                .filter(|_| attempt < self.advised_attempts);
+        }
+        if attempt >= self.max_attempts {
+            return None;
         }
         let exponent = attempt.saturating_sub(1).min(31);
         let delay = self
@@ -133,6 +183,15 @@ fn jittered(delay: Duration) -> Duration {
     Duration::from_nanos(floor + random % (span + 1))
 }
 
+/// One logical call's failures so far, by the budget each one spent.
+#[derive(Clone, Copy, Default)]
+struct Failures {
+    /// Failures with a wait the policy follows.
+    advised:  u32,
+    /// Failures the policy computes the backoff for.
+    computed: u32,
+}
+
 /// The shared attempt loop: decides, reports, and waits out one retry.
 ///
 /// Both the complete path and the pre-visible stream path retry the same
@@ -152,11 +211,23 @@ impl Retrier {
     /// elapsed, so the caller runs `next` immediately. The
     /// [`CallGuard`] veto applies here: a wait the deadline could not survive
     /// ends the retries the same way a spent budget does.
-    async fn wait_before_retry(&self, call: &mut Call, error: &Error, stage: RetryStage) -> bool {
+    async fn wait_before_retry(
+        &self,
+        call: &mut Call,
+        failures: &mut Failures,
+        error: &Error,
+        stage: RetryStage,
+    ) -> bool {
         let attempt = call.context.attempt();
+        let spent = if self.policy.advised_wait(error).is_some() {
+            &mut failures.advised
+        } else {
+            &mut failures.computed
+        };
+        *spent = spent.saturating_add(1);
         let Some(delay) = self
             .policy
-            .next_delay(attempt, error)
+            .next_delay(*spent, error)
             .filter(|delay| CallGuard::new(call.context()).permits_retry_after(*delay))
         else {
             return false;
@@ -279,6 +350,7 @@ impl fmt::Debug for RetryMiddleware {
 impl Middleware for RetryMiddleware {
     async fn handle(&self, call: Call, next: Next) -> Result<Output, Error> {
         let mut current = call.clone();
+        let mut failures = Failures::default();
         loop {
             let abandoned = match next.clone().run(current.clone()).await {
                 Ok(Output::Stream(stream)) if call.mode == Operation::Stream => {
@@ -287,6 +359,7 @@ impl Middleware for RetryMiddleware {
                         current,
                         next,
                         self.retrier.clone(),
+                        failures,
                     )));
                 }
                 // An incomplete response is retried as if it had failed; see
@@ -301,7 +374,12 @@ impl Middleware for RetryMiddleware {
             };
             if !self
                 .retrier
-                .wait_before_retry(&mut current, abandoned.error(), RetryStage::Request)
+                .wait_before_retry(
+                    &mut current,
+                    &mut failures,
+                    abandoned.error(),
+                    RetryStage::Request,
+                )
                 .await
             {
                 return abandoned
@@ -336,12 +414,14 @@ fn retry_stream(
     call: Call,
     next: Next,
     retrier: Retrier,
+    failures: Failures,
 ) -> ResponseStream {
     let state = StreamRetry {
         stream,
         call,
         next,
         retrier,
+        failures,
         phase: Phase::Holding(Vec::new()),
     };
     ResponseStream::new(
@@ -368,11 +448,12 @@ enum Phase {
 /// batch of items the caller receives for it — usually one, none while
 /// bookkeeping is held, and several when held bookkeeping is released.
 struct StreamRetry {
-    stream:  ResponseStream,
-    call:    Call,
-    next:    Next,
-    retrier: Retrier,
-    phase:   Phase,
+    stream:   ResponseStream,
+    call:     Call,
+    next:     Next,
+    retrier:  Retrier,
+    failures: Failures,
+    phase:    Phase,
 }
 
 impl StreamRetry {
@@ -430,7 +511,12 @@ impl StreamRetry {
         loop {
             if !self
                 .retrier
-                .wait_before_retry(&mut self.call, abandoned.error(), RetryStage::Stream)
+                .wait_before_retry(
+                    &mut self.call,
+                    &mut self.failures,
+                    abandoned.error(),
+                    RetryStage::Stream,
+                )
                 .await
             {
                 break;
@@ -493,6 +579,33 @@ mod tests {
         let error = retryable(RetryClassification::after(Duration::from_secs(120)));
 
         assert_eq!(policy.next_delay(1, &error), None);
+    }
+
+    #[test]
+    fn an_advised_wait_spends_its_own_budget() {
+        let policy = RetryPolicy::exponential()
+            .max_attempts(2)
+            .max_advised_attempts(4);
+        let advised = retryable(RetryClassification::after(Duration::from_secs(30)));
+        let unadvised = retryable(RetryClassification::Safe);
+
+        // Past the computed-backoff budget, an advised wait is still followed.
+        assert_eq!(
+            policy.next_delay(3, &advised),
+            Some(Duration::from_secs(30))
+        );
+        assert_eq!(
+            policy.next_delay(4, &advised),
+            None,
+            "advised attempts are spent"
+        );
+        assert_eq!(policy.next_delay(2, &unadvised), None);
+
+        // A wait beyond the cap is not one the policy follows.
+        let long = retryable(RetryClassification::after(Duration::from_secs(120)));
+        assert_eq!(policy.advised_wait(&long), None);
+        assert_eq!(policy.advised_wait(&advised), Some(Duration::from_secs(30)));
+        assert_eq!(policy.advised_wait(&unadvised), None);
     }
 
     #[test]

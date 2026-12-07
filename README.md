@@ -108,6 +108,13 @@ layer retries only until a stream delivers visible output; an application that
 must replay a turn after that point can drive its own loop with
 `RetryPolicy::next_delay`, the same decision the middleware uses.
 
+A failure that advises a wait, through `Retry-After` or the reset of a spent
+rate-limit allowance, is retried after exactly that wait when it is within
+`RetryPolicy::retry_after_cap` (60 seconds by default); a longer one ends the
+retries. Those failures have their own budget, `max_advised_attempts` (30
+sends by default), separate from `max_attempts` (3 by default), which covers
+the failures the policy computes an exponential backoff for.
+
 An `Incomplete` response also retries while no content has reached the caller.
 Closing blocks that precede any content are held until the terminal outcome.
 When the attempt or deadline budget prevents a retry, the partial response is

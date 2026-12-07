@@ -254,12 +254,13 @@ fn fastapi_detail(body: &Value) -> Option<&Value> {
 ///
 /// `status` is the HTTP status when the failure arrived as an HTTP response,
 /// and `None` for a mid-stream error payload or a Gemini gRPC status.
-/// `retry_after` is the raw `Retry-After` header value.
+/// `advised` is the wait the provider advised before another attempt, read
+/// from `Retry-After` or a 429's rate-limit reset headers.
 pub(crate) fn classify(
     status: Option<u16>,
     code: Option<&str>,
     message: Option<&str>,
-    retry_after: Option<&str>,
+    advised: Option<Duration>,
 ) -> ProviderFailure {
     let code_kind = code.and_then(kind_from_code);
     let message_kind = message.and_then(kind_from_message);
@@ -322,7 +323,6 @@ pub(crate) fn classify(
     // The advised wait is kept on every kind: same-call retries honor it only
     // for the retryable kinds below, but an application scheduling its own
     // failover wants the hint on a spent-quota 429 too.
-    let advised = retry_after.and_then(parse_retry_after);
     let retry = match kind {
         ErrorKind::RateLimit | ErrorKind::Server => {
             advised.map_or(RetryClassification::Safe, RetryClassification::after)
@@ -361,6 +361,113 @@ pub(crate) fn parse_retry_after(value: &str) -> Option<Duration> {
         .ok()
         .filter(|remaining| *remaining > 0)
         .map(Duration::from_secs)
+}
+
+/// Parses a rate-limit reset header value into the wait until the reset.
+///
+/// Providers write these in their own formats: OpenAI a Go duration such as
+/// `6m0s` or `1.5s`, Anthropic an RFC 3339 instant, and Venice the instant in
+/// Unix epoch milliseconds. A bare number is read by its size: from 10^12 it
+/// is epoch milliseconds, from 10^9 epoch seconds, and below that a number of
+/// seconds to wait. `now` is the time since the Unix epoch. An instant already
+/// past and any other text return `None`.
+pub(crate) fn parse_rate_limit_reset(value: &str, now: Duration) -> Option<Duration> {
+    let value = value.trim();
+    if let Ok(number) = value.parse::<f64>() {
+        let instant = if number >= 1e12 {
+            Duration::try_from_secs_f64(number / 1_000.0).ok()?
+        } else if number >= 1e9 {
+            Duration::try_from_secs_f64(number).ok()?
+        } else {
+            return Duration::try_from_secs_f64(number).ok();
+        };
+        return instant.checked_sub(now);
+    }
+    parse_go_duration(value).or_else(|| parse_rfc3339(value)?.checked_sub(now))
+}
+
+/// Parses a Go duration such as `6m0s`, `1.5s`, or `20ms`.
+fn parse_go_duration(value: &str) -> Option<Duration> {
+    let mut rest = value;
+    let mut total = Duration::ZERO;
+    while !rest.is_empty() {
+        let number_end = rest
+            .find(|character: char| !character.is_ascii_digit() && character != '.')
+            .unwrap_or(rest.len());
+        let (number, tail) = rest.split_at(number_end);
+        let unit_end = tail
+            .find(|character: char| character.is_ascii_digit() || character == '.')
+            .unwrap_or(tail.len());
+        let (unit, tail) = tail.split_at(unit_end);
+        let seconds = match unit {
+            "h" => 3_600.0,
+            "m" => 60.0,
+            "s" => 1.0,
+            "ms" => 1e-3,
+            "us" | "µs" => 1e-6,
+            "ns" => 1e-9,
+            _ => return None,
+        };
+        let number: f64 = number.parse().ok()?;
+        total = total.checked_add(Duration::try_from_secs_f64(number * seconds).ok()?)?;
+        rest = tail;
+    }
+    (!value.is_empty()).then_some(total)
+}
+
+/// Parses an RFC 3339 instant, such as `2026-12-07T15:04:05.5Z`, into the
+/// time since the Unix epoch.
+fn parse_rfc3339(value: &str) -> Option<Duration> {
+    if !value.is_ascii() || value.len() < 20 {
+        return None;
+    }
+    let bytes = value.as_bytes();
+    if bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || !matches!(bytes[10], b'T' | b't' | b' ')
+        || bytes[13] != b':'
+        || bytes[16] != b':'
+    {
+        return None;
+    }
+    let year = number(&value[0..4])?;
+    let month = number(&value[5..7])?;
+    let day = number(&value[8..10])?;
+    let hour = number(&value[11..13])?;
+    let minute = number(&value[14..16])?;
+    let second = number(&value[17..19])?;
+    if !(1..=12).contains(&month)
+        || !(1..=31).contains(&day)
+        || hour > 23
+        || minute > 59
+        || second > 60
+    {
+        return None;
+    }
+
+    let mut rest = &value[19..];
+    let mut nanos = 0;
+    if let Some(fraction) = rest.strip_prefix('.') {
+        let end = fraction
+            .find(|character: char| !character.is_ascii_digit())
+            .unwrap_or(fraction.len());
+        let digits = &fraction[..end.min(9)];
+        let scale = 10_u32.pow(9 - u32::try_from(digits.len()).ok()?);
+        nanos = digits.parse::<u32>().ok()? * scale;
+        rest = &fraction[end..];
+    }
+    let offset = match rest.as_bytes() {
+        [b'Z' | b'z'] => 0,
+        [sign @ (b'+' | b'-'), _, _, b':', _, _] => {
+            let offset = number(&rest[1..3])? * 3_600 + number(&rest[4..6])? * 60;
+            if *sign == b'+' { offset } else { -offset }
+        }
+        _ => return None,
+    };
+
+    let seconds =
+        days_from_civil(year, month, day) * 86_400 + hour * 3_600 + minute * 60 + second - offset;
+    Some(Duration::new(u64::try_from(seconds).ok()?, nanos))
 }
 
 /// The normalized category for a provider error code, when it has one.
@@ -497,7 +604,7 @@ fn non_empty(value: Option<&str>) -> Option<String> {
 }
 
 /// Parses an IMF-fixdate into seconds since the Unix epoch.
-fn parse_http_date(value: &str) -> Option<i64> {
+pub(crate) fn parse_http_date(value: &str) -> Option<i64> {
     // `Wed, 21 Oct 2015 07:28:00 GMT` is fixed width, so byte offsets are
     // stable once the value is known to be ASCII.
     if !value.is_ascii() || value.len() != 29 {
@@ -597,7 +704,7 @@ mod tests {
             "billing_hard_limit_reached",
             "exceeded_current_quota_error",
         ] {
-            let failure = classify(Some(429), Some(code), None, Some("30"));
+            let failure = classify(Some(429), Some(code), None, Some(Duration::from_secs(30)));
 
             assert_eq!(failure.kind, ErrorKind::QuotaExceeded, "{code}");
             assert_eq!(failure.retry, RetryClassification::Never, "{code}");
@@ -779,7 +886,7 @@ mod tests {
             Some(429),
             Some("rate_limit_error"),
             Some("slow down"),
-            Some("2"),
+            Some(Duration::from_secs(2)),
         );
 
         assert_eq!(failure.code.as_deref(), Some("rate_limit_error"));
@@ -792,13 +899,18 @@ mod tests {
 
     #[test]
     fn honors_retry_after_only_for_retryable_kinds() {
-        let server = classify(Some(503), None, None, Some("5"));
+        let server = classify(Some(503), None, None, Some(Duration::from_secs(5)));
         assert_eq!(
             server.retry,
             RetryClassification::after(Duration::from_secs(5))
         );
 
-        let quota = classify(Some(429), Some("insufficient_quota"), None, Some("5"));
+        let quota = classify(
+            Some(429),
+            Some("insufficient_quota"),
+            None,
+            Some(Duration::from_secs(5)),
+        );
         assert_eq!(quota.retry, RetryClassification::Never);
         // The advised wait survives on the never-retried kind: same-call
         // retries ignore it, but an application scheduling its own failover
@@ -845,6 +957,42 @@ mod tests {
         assert_eq!(parse_retry_after("Fri, 32 Jan 2100 00:00:00 GMT"), None);
         assert_eq!(parse_retry_after("Fri, 01 Xxx 2100 00:00:00 GMT"), None);
         assert_eq!(parse_retry_after("Fri, 01 Jan 2100 00:00:00 UTC"), None);
+    }
+
+    #[test]
+    fn parses_each_providers_rate_limit_reset_format() {
+        // 2026-12-07T15:00:00Z.
+        let now = Duration::from_secs(1_796_655_600);
+        let cases = [
+            // Venice: the instant in epoch milliseconds.
+            ("1796655630250", Some(Duration::from_millis(30_250))),
+            // Epoch seconds.
+            ("1796655645", Some(Duration::from_secs(45))),
+            // A number of seconds to wait.
+            ("12.5", Some(Duration::from_millis(12_500))),
+            // OpenAI: Go durations.
+            ("6m0s", Some(Duration::from_secs(360))),
+            ("1h2m3.5s", Some(Duration::from_millis(3_723_500))),
+            ("20ms", Some(Duration::from_millis(20))),
+            // Anthropic: RFC 3339 instants, with a fraction or an offset.
+            ("2026-12-07T15:00:30Z", Some(Duration::from_secs(30))),
+            (
+                "2026-12-07T15:00:30.25Z",
+                Some(Duration::from_millis(30_250)),
+            ),
+            ("2026-12-07T10:01:00-05:00", Some(Duration::from_secs(60))),
+            // Instants already past, and text that is no reset.
+            ("1796655599000", None),
+            ("2026-12-07T14:59:59Z", None),
+            ("6x", None),
+            ("soon", None),
+            ("", None),
+            ("-1", None),
+        ];
+
+        for (value, expected) in cases {
+            assert_eq!(parse_rate_limit_reset(value, now), expected, "{value:?}");
+        }
     }
 
     #[test]
