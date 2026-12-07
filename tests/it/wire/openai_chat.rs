@@ -20,7 +20,7 @@
 
 use std::net::TcpListener;
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use futures_util::StreamExt as _;
 use httpmock::{Method, MockServer};
@@ -1636,11 +1636,9 @@ async fn classifies_throttling_with_an_http_date_retry_after() {
 async fn waits_for_the_rate_limit_reset_when_a_429_sends_no_retry_after() {
     // Venice's per-minute limits answer 429 with no `Retry-After`; the reset
     // headers carry the instant each spent allowance resets, in epoch
-    // milliseconds. The retry waits for the later one.
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .expect("the clock is after the epoch");
-    let reset = |seconds: u64| (now + Duration::from_secs(seconds)).as_millis().to_string();
+    // milliseconds. The retry waits for the later one, measured against the
+    // provider's clock: this provider's `Date` is 2100-01-01T00:00:00Z, far
+    // from the local clock, and its resets are 20 and 40 seconds after it.
     let server = MockServer::start_async().await;
     let client = support::client_for(
         plain_catalog(&server.base_url()),
@@ -1651,10 +1649,11 @@ async fn waits_for_the_rate_limit_reset_when_a_429_sends_no_retry_after() {
         when.method(Method::POST).path(PATH);
         then.status(429)
             .header("content-type", "application/json")
+            .header("date", "Fri, 01 Jan 2100 00:00:00 GMT")
             .header("x-ratelimit-remaining-requests", "0")
-            .header("x-ratelimit-reset-requests", reset(20))
+            .header("x-ratelimit-reset-requests", "4102444820000")
             .header("x-ratelimit-remaining-tokens", "0")
-            .header("x-ratelimit-reset-tokens", reset(40))
+            .header("x-ratelimit-reset-tokens", "4102444840000")
             .json_body(json!({ "error": "Rate limit exceeded" }));
     });
 
@@ -1665,12 +1664,10 @@ async fn waits_for_the_rate_limit_reset_when_a_429_sends_no_retry_after() {
 
     mock.assert_async().await;
     assert_eq!(error.kind(), ErrorKind::RateLimit);
-    let delay = error
-        .retry_after()
-        .expect("the token reset should become the advised wait");
-    assert!(
-        delay > Duration::from_secs(35) && delay <= Duration::from_secs(40),
-        "the wait should run to the token reset, got {delay:?}"
+    assert_eq!(
+        error.retry_after(),
+        Some(Duration::from_secs(40)),
+        "the token reset, by the provider's clock, is the advised wait"
     );
 }
 

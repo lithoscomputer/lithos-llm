@@ -7,13 +7,29 @@ This project follows [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 - A 429 that sends no `Retry-After` now advises the wait until its spent
-  rate-limit allowance resets, read from the `x-ratelimit-reset-*` and
-  `anthropic-ratelimit-*-reset` headers, so `RetryMiddleware` waits for the
-  reset instead of backing off for milliseconds. With both allowances spent
-  it waits for the later reset. The headers may be Go durations (OpenAI),
-  RFC 3339 instants (Anthropic), epoch milliseconds (Venice's per-minute
-  limits), epoch seconds, or seconds to wait. The wait is
-  `Error::retry_after`, and the 60-second `Retry-After` cap applies to it.
+  rate-limit allowance resets, so `RetryMiddleware` waits for the reset
+  instead of backing off for milliseconds. The wait is the latest reset among
+  the allowances the response reports as spent (`remaining` of 0), read from
+  the `x-ratelimit-reset-*` and `anthropic-ratelimit-*-reset` headers; a
+  response that reports no spent allowance advises nothing. The headers may
+  be Go durations (OpenAI), RFC 3339 instants (Anthropic), epoch milliseconds
+  (Venice's per-minute limits), epoch seconds, or seconds to wait. An
+  absolute reset is measured against the response's `Date` header, so a
+  skewed local clock does not change the wait. The wait is
+  `Error::retry_after`, and the 60-second `Retry-After` cap applies to it: a
+  reset further away ends the retries.
+
+- `RetryPolicy` budgets attempts separately for failures that advise a wait
+  it follows (a `Retry-After` or rate-limit reset within the cap) and for
+  failures it computes the backoff for. `max_attempts` now covers only the
+  second kind; the new `max_advised_attempts` covers the first and defaults
+  to 30, so a request the provider keeps throttling is sent up to 30 times,
+  each after the advised wait, where it was sent `max_attempts` times before.
+  Set both to 1 to send each request once. `RetryPolicy::next_delay` takes
+  the count of failures that spend the same budget, and the new
+  `RetryPolicy::advised_wait` says which budget a failure spends. A loop that
+  passes its total attempt count stops no later than the middleware would,
+  and it too now follows advised waits up to `max_advised_attempts`.
 
 - The built-in catalog adds Grok 4.7 (`grok-4.7`, Venice's `grok-4-7`) to
   Venice, from Venice's live model listing on 2026-11-30. `grok` still names

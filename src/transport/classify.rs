@@ -604,7 +604,7 @@ fn non_empty(value: Option<&str>) -> Option<String> {
 }
 
 /// Parses an IMF-fixdate into seconds since the Unix epoch.
-fn parse_http_date(value: &str) -> Option<i64> {
+pub(crate) fn parse_http_date(value: &str) -> Option<i64> {
     // `Wed, 21 Oct 2015 07:28:00 GMT` is fixed width, so byte offsets are
     // stable once the value is known to be ASCII.
     if !value.is_ascii() || value.len() != 29 {
