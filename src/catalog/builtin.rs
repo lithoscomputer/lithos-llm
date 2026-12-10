@@ -27,6 +27,7 @@ pub mod ids {
     /// [`OPENAI`] when a Codex OAuth credential is present.
     pub const OPENAI_CODEX: &str = "openai-codex";
     pub const OPENROUTER: &str = "openrouter";
+    pub const PARTICLE: &str = "particle";
     pub const POOLSIDE: &str = "poolside";
     pub const TYPESAFE: &str = "typesafe";
     pub const VENICE: &str = "venice";
@@ -34,7 +35,7 @@ pub mod ids {
     pub const ZAI: &str = "zai";
 
     /// Every built-in provider id, in catalog order.
-    pub const ALL: [&str; 20] = [
+    pub const ALL: [&str; 21] = [
         ANTHROPIC,
         BEDROCK,
         BEDROCK_OPENAI,
@@ -50,6 +51,7 @@ pub mod ids {
         OPENAI,
         OPENAI_CODEX,
         OPENROUTER,
+        PARTICLE,
         POOLSIDE,
         TYPESAFE,
         VENICE,

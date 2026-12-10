@@ -386,6 +386,7 @@ impl ConventionalCredentials {
             .bearer("moonshot", "MOONSHOT_API_KEY")
             .or_bearer("moonshot", "KIMI_API_KEY")
             .bearer("openrouter", "OPENROUTER_API_KEY")
+            .bearer("particle", "PARTICLE_API_KEY")
             .bearer("typesafe", "TYPESAFE_API_KEY")
             .bearer("venice", "VENICE_API_KEY")
             // Vercel documents `AI_GATEWAY_API_KEY`; a Vercel deployment can
@@ -1187,6 +1188,23 @@ mod tests {
         // With neither variable set, the error names the documented one.
         let message = resolve("vercel", &[]).expect_err("vercel should not resolve");
         assert!(message.contains("AI_GATEWAY_API_KEY"), "{message}");
+        Ok(())
+    }
+
+    #[cfg(feature = "environment-credentials")]
+    #[test]
+    fn particle_reads_its_conventional_bearer_key() -> Result<(), String> {
+        let credentials = resolve("particle", &[("PARTICLE_API_KEY", "particle-key")])?;
+        assert!(
+            matches!(
+                credentials,
+                Credentials::Http(HttpCredentials {
+                    auth: HttpAuthentication::Bearer(secret),
+                    ..
+                }) if secret.expose_secret() == "particle-key"
+            ),
+            "Particle should resolve a bearer credential"
+        );
         Ok(())
     }
 

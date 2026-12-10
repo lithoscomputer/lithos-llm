@@ -6,6 +6,20 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- The built-in catalog adds Particle AI as the `particle` provider, on the
+  `openai-chat` codec with `PARTICLE_API_KEY`: its own Particle-1
+  (`particle-1`) and its hosted DeepSeek V4.1 Flash, Kimi K3.1 Pro, and GLM
+  5.3 Flash under the ids the other providers' rows use. Every row reasons by
+  default, takes low, high, and max effort, routes caching by
+  `prompt_cache_key`, and claims JSON mode but not JSON Schema, which
+  Particle accepts without guaranteeing conformance. Particle reports no
+  in-band cost, so the rows' rates, from Particle's live model listing,
+  price every response; its documentation says off-peak responses cost half
+  that. Priority 32, below Venice's 35, keeps the shared
+  models on Venice first. Particle's WebSocket-only Responses API is not
+  listed. The E2E suite gains a `particle` module, a ninth twin proxy, and a
+  committed recording.
+
 - A 429 that sends no `Retry-After` now advises the wait until its spent
   rate-limit allowance resets, so `RetryMiddleware` waits for the reset
   instead of backing off for milliseconds. The wait is the latest reset among
