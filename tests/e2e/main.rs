@@ -37,6 +37,7 @@ mod modal;
 mod moonshot;
 mod openai;
 mod openrouter;
+mod particle;
 mod support;
 mod typesafe;
 mod venice;

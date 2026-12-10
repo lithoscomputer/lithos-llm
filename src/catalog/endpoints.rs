@@ -352,6 +352,7 @@ mod tests {
             ("openrouter", codec_ids::OPENAI_CHAT, "/chat/completions"),
             ("openrouter", codec_ids::OPENAI_RESPONSES, "/responses"),
             ("openrouter", codec_ids::ANTHROPIC_MESSAGES, "/messages"),
+            ("particle", codec_ids::OPENAI_CHAT, "/chat/completions"),
             ("poolside", codec_ids::OPENAI_CHAT, "/chat/completions"),
             ("venice", codec_ids::OPENAI_CHAT, "/chat/completions"),
             ("venice", codec_ids::OPENAI_RESPONSES, "/responses"),

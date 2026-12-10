@@ -109,6 +109,7 @@ provider is missing or a port looks wrong.
 | openai codex | 3926 | `openai_codex.json` | see `mise.toml` (needs `OPENAI_CODEX_TOKEN`) | `OPENAI_CODEX_TOKEN` |
 | vercel | 3927 | `vercel.json` | `https://ai-gateway.vercel.sh` | `AI_GATEWAY_API_KEY` |
 | typesafe | 3928 | `typesafe.json` | `https://api.typesafe.ai` | `TYPESAFE_API_KEY` |
+| particle | 3929 | `particle.json` | `https://api.particle.ai` | `PARTICLE_API_KEY` |
 
 For Venice, `LITHOS_E2E_TWIN_MODE=record LITHOS_E2E_RECORDING_APPEND=1
 ./target/debug/examples/e2e_twin` is enough; the defaults cover the rest.
