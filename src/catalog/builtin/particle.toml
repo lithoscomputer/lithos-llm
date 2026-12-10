@@ -18,14 +18,15 @@
 # clamped there, so the rows claim it as the output limit. Particle supplies
 # a 32,000-token output limit to a request that sets none.
 #
-# Pricing is Particle's documented default peak rate; Particle reports usage
-# but no in-band cost, so these rates price every response. The live listing
-# on 2026-12-10 quoted other standard rates (Particle-1 $0.07 input, $0.03
-# cached, $0.50 output; Kimi K3.1 Pro $2.28, $0.23, $11.39), and Particle
-# says an account's Billing page shows its effective prices. Off-peak hours
-# (20:30-04:00 America/New_York) cost half, and Flex (`service_tier: flex`)
-# halves either period's rates again; the catalog cannot express a
-# time-of-day rate, so off-peak responses are priced high.
+# Pricing is the standard rate in Particle's live `GET /v1/models` listing on
+# 2026-12-10, which also lists a Flex entry at half the rate. The listing
+# differs from the documented defaults (Particle-1 $0.25 input, $1.00
+# output; Kimi K3.1 Pro $1.80, $9.00), and an account's Billing page showed
+# the listing's Particle-1 rates. Particle reports usage but no in-band
+# cost, so these rates price every response. Particle documents off-peak
+# hours (20:30-04:00 America/New_York) at half the rate, and Flex
+# (`service_tier: flex`) halves either period's rates again; the catalog
+# cannot express a time-of-day rate, so off-peak responses are priced high.
 #
 # `https://us.api.particle.ai/v1` takes the same keys and requests but runs
 # inference only on GPUs recorded as being in the United States; an
@@ -64,7 +65,7 @@ api_model = "particle-ai/particle-1"
 limits = { context_tokens = 1048576, max_output_tokens = 1048576 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = false }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false }, reasoning_effort = { minimal = false, low = true, medium = false, high = true, xhigh = false, max = true } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 250000, output_usd_micros_per_million = 1000000, cached_input_usd_micros_per_million = 30000 }
+pricing = { input_usd_micros_per_million = 70000, output_usd_micros_per_million = 500000, cached_input_usd_micros_per_million = 30000 }
 family = "particle-1"
 
 [providers.particle.models."particle-1".metadata.agent]
@@ -79,7 +80,7 @@ api_model = "deepseek-ai/deepseek-v41-flash-1017"
 limits = { context_tokens = 1048576, max_output_tokens = 1048576 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = false }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false }, reasoning_effort = { minimal = false, low = true, medium = false, high = true, xhigh = false, max = true } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 250000, output_usd_micros_per_million = 1000000, cached_input_usd_micros_per_million = 30000 }
+pricing = { input_usd_micros_per_million = 50000, output_usd_micros_per_million = 900000, cached_input_usd_micros_per_million = 3000 }
 
 [providers.particle.models."deepseek-v4.1-flash".metadata.agent]
 reasoning_by_default = true
@@ -90,7 +91,7 @@ api_model = "moonshotai/kimi-k3.1-pro"
 limits = { context_tokens = 1048576, max_output_tokens = 1048576 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = false }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false }, reasoning_effort = { minimal = false, low = true, medium = false, high = true, xhigh = false, max = true } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 1800000, output_usd_micros_per_million = 9000000, cached_input_usd_micros_per_million = 180000 }
+pricing = { input_usd_micros_per_million = 2280000, output_usd_micros_per_million = 11390000, cached_input_usd_micros_per_million = 230000 }
 
 [providers.particle.models."kimi-k3.1-pro".metadata.agent]
 profile = "kimi"
@@ -106,7 +107,7 @@ api_model = "z-ai/glm-5.3-flash"
 limits = { context_tokens = 1048576, max_output_tokens = 1048576 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = false }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false }, reasoning_effort = { minimal = false, low = true, medium = false, high = true, xhigh = false, max = true } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 120000, output_usd_micros_per_million = 400000, cached_input_usd_micros_per_million = 30000 }
+pricing = { input_usd_micros_per_million = 110000, output_usd_micros_per_million = 600000, cached_input_usd_micros_per_million = 20000 }
 
 [providers.particle.models."glm-5.3-flash".metadata.agent]
 reasoning_by_default = true

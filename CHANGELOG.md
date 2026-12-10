@@ -13,8 +13,9 @@ This project follows [Semantic Versioning](https://semver.org/).
   default, takes low, high, and max effort, routes caching by
   `prompt_cache_key`, and claims JSON mode but not JSON Schema, which
   Particle accepts without guaranteeing conformance. Particle reports no
-  in-band cost, so the rows' peak rates price every response; off-peak
-  responses cost half that. Priority 32, below Venice's 35, keeps the shared
+  in-band cost, so the rows' rates, from Particle's live model listing,
+  price every response; its documentation says off-peak responses cost half
+  that. Priority 32, below Venice's 35, keeps the shared
   models on Venice first. Particle's WebSocket-only Responses API is not
   listed. The E2E suite gains a `particle` module, a ninth twin proxy, and a
   committed recording.
