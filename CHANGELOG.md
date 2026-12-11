@@ -6,6 +6,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- `lithos_llm::credentials::async_trait` re-exports the attribute that
+  `CredentialProvider` implementations need, so an application implements
+  the trait without depending on `async-trait` itself.
+
 - The built-in catalog adds Particle AI as the `particle` provider, on the
   `openai-chat` codec with `PARTICLE_API_KEY`: its own Particle-1
   (`particle-1`) and its hosted DeepSeek V4.1 Flash, Kimi K3.1 Pro, and GLM

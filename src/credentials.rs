@@ -12,7 +12,29 @@ use std::sync::Arc;
 #[cfg(feature = "environment-credentials")]
 use std::{env, mem};
 
-use async_trait::async_trait;
+/// The attribute an implementation of [`CredentialProvider`] needs, so an
+/// application implements the trait without depending on `async-trait`
+/// itself:
+///
+/// ```
+/// use lithos_llm::catalog::CatalogProvider;
+/// use lithos_llm::credentials::{
+///     CredentialError, CredentialProvider, Credentials, SecretValue, async_trait,
+/// };
+///
+/// struct Vault;
+///
+/// #[async_trait]
+/// impl CredentialProvider for Vault {
+///     async fn credentials(
+///         &self,
+///         _provider: &CatalogProvider,
+///     ) -> Result<Credentials, CredentialError> {
+///         Ok(Credentials::bearer(SecretValue::new("from-the-vault")))
+///     }
+/// }
+/// ```
+pub use async_trait::async_trait;
 use reqwest::header::HeaderMap;
 use thiserror::Error;
 
