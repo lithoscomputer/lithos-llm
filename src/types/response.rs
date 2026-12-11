@@ -327,11 +327,12 @@ pub struct Cost {
 /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// let usage = Usage {
 ///     tokens: TokenCounts {
-///         input:       28_640,
-///         output:      8_750,
-///         reasoning:   1_200,
-///         cache_read:  4_800,
-///         cache_write: 1_500,
+///         input:            28_640,
+///         output:           8_750,
+///         reasoning:        1_200,
+///         cache_read:       4_800,
+///         cache_write:      1_500,
+///         long_cache_write: 0,
 ///     },
 ///     cost:   Some(Cost {
 ///         usd_micros: 720_000,
