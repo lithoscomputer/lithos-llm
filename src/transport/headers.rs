@@ -208,14 +208,25 @@ fn credential_headers(
             ));
             http
         }
-        (AuthScheme::Header { name }, Credentials::Http(http)) => {
-            let HttpAuthentication::Header(header) = &http.auth else {
-                return Err(scheme_mismatch(provider));
-            };
-            if !name.eq_ignore_ascii_case(&header.name) {
-                return Err(scheme_mismatch(provider));
+        (
+            AuthScheme::Header {
+                name,
+                accepts_bearer,
+            },
+            Credentials::Http(http),
+        ) => {
+            match &http.auth {
+                HttpAuthentication::Header(header) if name.eq_ignore_ascii_case(&header.name) => {
+                    headers.push(header.clone());
+                }
+                HttpAuthentication::Bearer(secret) if *accepts_bearer => {
+                    headers.push(CredentialHeader::new(
+                        "authorization",
+                        SecretValue::new(format!("Bearer {}", secret.expose_secret())),
+                    ));
+                }
+                _ => return Err(scheme_mismatch(provider)),
             }
-            headers.push(header.clone());
             http
         }
         (AuthScheme::Headers, Credentials::Http(http)) => {
@@ -458,7 +469,8 @@ mod tests {
     #[test]
     fn reports_a_scheme_mismatch() {
         let scheme = AuthScheme::Header {
-            name: "x-api-key".to_owned(),
+            name:           "x-api-key".to_owned(),
+            accepts_bearer: false,
         };
         let credentials = Credentials::header(CredentialHeader::new(
             "x-other-key",

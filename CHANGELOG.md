@@ -6,6 +6,14 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- A `header` auth scheme can set `accepts_bearer = true` to also take a
+  bearer credential, sent as `authorization: Bearer`. The built-in
+  `anthropic` provider sets it, so `Credentials::bearer` works there, as an
+  Anthropic workload identity federation access token needs; an API key
+  still goes in `x-api-key`. `AuthScheme::Header` gains the
+  `accepts_bearer` field, which breaks code that builds or matches it
+  exhaustively.
+
 - `lithos_llm::credentials::async_trait` re-exports the attribute that
   `CredentialProvider` implementations need, so an application implements
   the trait without depending on `async-trait` itself.

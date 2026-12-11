@@ -504,7 +504,7 @@ impl ConventionalCredentials {
                 auth:          HttpAuthSpec::Bearer(name),
                 extra_headers: Vec::new(),
             })],
-            AuthScheme::Header { name: header } => vec![EnvironmentSpec::Http(HttpSpec {
+            AuthScheme::Header { name: header, .. } => vec![EnvironmentSpec::Http(HttpSpec {
                 auth:          HttpAuthSpec::Header(header.clone(), name),
                 extra_headers: Vec::new(),
             })],

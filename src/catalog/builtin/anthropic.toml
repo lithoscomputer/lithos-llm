@@ -48,9 +48,12 @@ api_key_url = "https://console.anthropic.com/settings/keys"
 # transport replaces the codec's copy with this one, so it is sent once.
 default_headers = { "anthropic-version" = "2023-06-01" }
 
+# An API key goes in `x-api-key`. A workload identity federation access token
+# goes in `authorization: Bearer`, as Anthropic's token exchange documents.
 [providers.anthropic.auth]
 type = "header"
 name = "x-api-key"
+accepts_bearer = true
 
 # The agent profile for this provider's models; a model row overrides it.
 [providers.anthropic.metadata.agent]

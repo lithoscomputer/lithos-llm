@@ -3102,6 +3102,26 @@ fn credential_http_headers_follow_the_provider_scheme() -> Result<(), Box<dyn St
 }
 
 #[test]
+fn anthropic_takes_an_api_key_or_a_bearer_token() -> Result<(), Box<dyn StdError>> {
+    let catalog = Catalog::builder().with_builtin().build()?;
+    let anthropic = catalog.provider("anthropic")?;
+
+    let headers = Credentials::header(CredentialHeader::new(
+        "x-api-key",
+        SecretValue::new("sk-ant-api"),
+    ))
+    .http_headers(anthropic)?;
+    assert_eq!(headers.len(), 1);
+    assert_eq!(headers["x-api-key"], "sk-ant-api");
+
+    let headers = Credentials::bearer(SecretValue::new("sk-ant-oat01")).http_headers(anthropic)?;
+    assert_eq!(headers.len(), 1);
+    assert_eq!(headers["authorization"], "Bearer sk-ant-oat01");
+    assert!(headers["authorization"].is_sensitive());
+    Ok(())
+}
+
+#[test]
 fn default_http_headers_convert_the_catalog_default_headers() -> Result<(), Box<dyn StdError>> {
     let catalog = Catalog::builder()
         .overlay_toml(CREDENTIAL_CATALOG)?
