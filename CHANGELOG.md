@@ -6,6 +6,17 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- `credentials::AnthropicFederation` authenticates to Anthropic through
+  workload identity federation. It gets a JWT from an `IdentityTokenSource`
+  for each exchange (`IdentityTokenFile` rereads a file, such as a
+  Kubernetes projected token), exchanges it at the provider's
+  `/v1/oauth/token` with the `jwt-bearer` grant, and supplies the access
+  token as a bearer credential. The token is cached. A caller refreshes it
+  from two minutes before expiry and stops sending it 30 seconds before,
+  and a failed refresh is not retried for five seconds. It answers only for
+  `anthropic`, so it chains in front of other stores. The `runtime` feature
+  now enables Tokio's `fs` feature.
+
 - A `header` auth scheme can set `accepts_bearer = true` to also take a
   bearer credential, sent as `authorization: Bearer`. The built-in
   `anthropic` provider sets it, so `Credentials::bearer` works there, as an

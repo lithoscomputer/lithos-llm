@@ -5,6 +5,8 @@
 //! so an application can list which providers it can serve and report the
 //! ones whose stored material cannot be used.
 
+mod anthropic_federation;
+
 use std::collections::BTreeMap;
 use std::error::Error as StdError;
 use std::fmt;
@@ -38,6 +40,7 @@ pub use async_trait::async_trait;
 use reqwest::header::HeaderMap;
 use thiserror::Error;
 
+pub use self::anthropic_federation::{AnthropicFederation, IdentityTokenFile, IdentityTokenSource};
 #[cfg(feature = "environment-credentials")]
 use crate::catalog::AuthScheme;
 use crate::catalog::{CatalogProvider, ProviderId};
