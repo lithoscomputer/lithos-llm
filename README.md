@@ -70,6 +70,31 @@ an install flow can tell an operator what to set and write under the first. A
 provider the table does not list reads a name derived from its id: a catalog
 overlay that adds `acme` with bearer auth is served by `ACME_API_KEY`.
 
+`AnthropicFederation` authenticates to Anthropic through workload identity
+federation instead of an API key. It exchanges a JWT from the workload's
+identity provider for a short-lived access token and refreshes it before it
+expires. `IdentityTokenFile` reads the JWT from a file the platform rotates,
+such as a Kubernetes projected token. Any other identity provider implements
+`IdentityTokenSource`. Chain it in front of the other stores:
+
+```rust
+use lithos_llm::credentials::{
+    AnthropicFederation, ChainedCredentials, ConventionalCredentials, IdentityTokenFile,
+};
+
+fn credentials() -> Result<ChainedCredentials, lithos_llm::Error> {
+    let federation = AnthropicFederation::new(
+        IdentityTokenFile::new("/var/run/secrets/anthropic.com/token"),
+        "fdrl_...",
+        "00000000-0000-0000-0000-000000000000",
+    )?
+    .with_service_account_id("svac_...");
+    Ok(ChainedCredentials::new()
+        .then(federation)
+        .then(ConventionalCredentials::new()))
+}
+```
+
 `catalog::builtin::ids` names every provider the built-in catalog ships, so an
 install flow or a login command refers to `ids::OPENAI` rather than a string.
 

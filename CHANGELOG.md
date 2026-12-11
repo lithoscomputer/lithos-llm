@@ -6,6 +6,29 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- `credentials::AnthropicFederation` authenticates to Anthropic through
+  workload identity federation. It gets a JWT from an `IdentityTokenSource`
+  for each exchange (`IdentityTokenFile` rereads a file, such as a
+  Kubernetes projected token), exchanges it at the provider's
+  `/v1/oauth/token` with the `jwt-bearer` grant, and supplies the access
+  token as a bearer credential. The token is cached. A caller refreshes it
+  from two minutes before expiry and stops sending it 30 seconds before,
+  and a failed refresh is not retried for five seconds. It answers only for
+  `anthropic`, so it chains in front of other stores. The `runtime` feature
+  now enables Tokio's `fs` feature.
+
+- A `header` auth scheme can set `accepts_bearer = true` to also take a
+  bearer credential, sent as `authorization: Bearer`. The built-in
+  `anthropic` provider sets it, so `Credentials::bearer` works there, as an
+  Anthropic workload identity federation access token needs; an API key
+  still goes in `x-api-key`. `AuthScheme::Header` gains the
+  `accepts_bearer` field, which breaks code that builds or matches it
+  exhaustively.
+
+- `lithos_llm::credentials::async_trait` re-exports the attribute that
+  `CredentialProvider` implementations need, so an application implements
+  the trait without depending on `async-trait` itself.
+
 - The built-in catalog adds Particle AI as the `particle` provider, on the
   `openai-chat` codec with `PARTICLE_API_KEY`: its own Particle-1
   (`particle-1`) and its hosted DeepSeek V4.1 Flash, Kimi K3.1 Pro, and GLM

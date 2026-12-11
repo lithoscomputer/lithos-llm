@@ -5,6 +5,8 @@
 //! so an application can list which providers it can serve and report the
 //! ones whose stored material cannot be used.
 
+mod anthropic_federation;
+
 use std::collections::BTreeMap;
 use std::error::Error as StdError;
 use std::fmt;
@@ -12,10 +14,33 @@ use std::sync::Arc;
 #[cfg(feature = "environment-credentials")]
 use std::{env, mem};
 
-use async_trait::async_trait;
+/// The attribute an implementation of [`CredentialProvider`] needs, so an
+/// application implements the trait without depending on `async-trait`
+/// itself:
+///
+/// ```
+/// use lithos_llm::catalog::CatalogProvider;
+/// use lithos_llm::credentials::{
+///     CredentialError, CredentialProvider, Credentials, SecretValue, async_trait,
+/// };
+///
+/// struct Vault;
+///
+/// #[async_trait]
+/// impl CredentialProvider for Vault {
+///     async fn credentials(
+///         &self,
+///         _provider: &CatalogProvider,
+///     ) -> Result<Credentials, CredentialError> {
+///         Ok(Credentials::bearer(SecretValue::new("from-the-vault")))
+///     }
+/// }
+/// ```
+pub use async_trait::async_trait;
 use reqwest::header::HeaderMap;
 use thiserror::Error;
 
+pub use self::anthropic_federation::{AnthropicFederation, IdentityTokenFile, IdentityTokenSource};
 #[cfg(feature = "environment-credentials")]
 use crate::catalog::AuthScheme;
 use crate::catalog::{CatalogProvider, ProviderId};
@@ -482,7 +507,7 @@ impl ConventionalCredentials {
                 auth:          HttpAuthSpec::Bearer(name),
                 extra_headers: Vec::new(),
             })],
-            AuthScheme::Header { name: header } => vec![EnvironmentSpec::Http(HttpSpec {
+            AuthScheme::Header { name: header, .. } => vec![EnvironmentSpec::Http(HttpSpec {
                 auth:          HttpAuthSpec::Header(header.clone(), name),
                 extra_headers: Vec::new(),
             })],

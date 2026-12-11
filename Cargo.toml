@@ -71,6 +71,7 @@ runtime = [
   "dep:tokio",
   "dep:tracing",
   "dep:uuid",
+  "tokio/fs",
 ]
 bedrock = ["runtime", "dep:base64", "dep:crc32fast"]
 bedrock-aws = [

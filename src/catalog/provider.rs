@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
 
-use super::model::ModelRecord;
+use super::model::{ModelRecord, is_false};
 use super::{CatalogError, CatalogModel, Endpoints, endpoints};
 #[cfg(feature = "runtime")]
 use crate::transport::default_header_map;
@@ -231,8 +231,15 @@ pub enum AuthScheme {
         #[serde(default = "bearer_prefix")]
         prefix: String,
     },
+    /// The secret goes in the header `name`. With `accepts_bearer`, the
+    /// provider also takes a bearer token as `authorization: Bearer`, which a
+    /// `Credentials::bearer` credential selects: Anthropic takes an API key
+    /// as `x-api-key` and a workload identity federation access token as a
+    /// bearer token.
     Header {
-        name: String,
+        name:           String,
+        #[serde(default, skip_serializing_if = "is_false")]
+        accepts_bearer: bool,
     },
     Headers,
     Aws {
