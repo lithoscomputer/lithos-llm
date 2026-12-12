@@ -425,7 +425,8 @@ const OPENAI_TIERS: [(&str, &[&str], CatalogRates); 6] = [
     ),
     (
         "Flex",
-        &["### Flex pricing data"],
+        // A subsection of the batch section, after its batch table.
+        &["#### Flex"],
         CatalogRates::Speed(Speed::Economical),
     ),
     (
@@ -720,10 +721,12 @@ mod tests {
 
 ### Batch pricing data
 
+#### Batch
+
 | Model | Short context input | Short context output | Short context cached input | Short context 30m write | Short context 12h write | Long context input | Long context output | Long context cached input | Long context 30m write | Long context 12h write |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
-### Flex pricing data
+#### Flex
 
 | Model | Short context input | Short context output | Short context cached input | Short context 30m write | Short context 12h write | Long context input | Long context output | Long context cached input | Long context 30m write | Long context 12h write |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
