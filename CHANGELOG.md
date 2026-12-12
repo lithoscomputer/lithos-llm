@@ -6,6 +6,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- The Venice rows take Venice's live listing of 2026-12-11. Gemini 4 Carbon
+  and Argon rise to $5/$25 per million tokens from $2.50/$12.50. Claude Fable
+  5, Opus 5.5, Opus 5, and Opus 4.8, GPT-6 Sol and Luna, GPT-5.6 Sol, Terra,
+  and Luna, and GPT-5.5 fall to Anthropic's and OpenAI's own rates, and
+  DeepSeek V4 Flash to $0.13/$0.26. Grok 4.6, GPT-5.6, and GPT-5.5 gain the
+  long-context rates Venice lists above 200,000 and 272,000 input tokens.
+
 - `CatalogProvider::error_from_response` classifies an HTTP error response
   a caller read itself, such as a proxy deciding whether to fail over, into
   the `Error` the client reports for it: its kind (`RateLimit`,

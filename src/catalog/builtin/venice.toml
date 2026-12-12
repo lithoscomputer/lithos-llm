@@ -4,9 +4,10 @@
 # corrections, cache flags). Where the two disagreed, live behavior won:
 # the kimi rows do take effort levels, glm-5.3 does not, qwen3.8-max takes
 # no response schema, and grok-4.6's output limit is 200k, not fabro's 32k.
-# Pricing is Venice's live listing. Venice reports the cost of every
-# response in-band, and a provider-reported cost wins over these rates, so
-# the rows price only what a response failed to report.
+# Pricing is Venice's live listing, which `mise run check:prices` compares
+# every row with; all rows matched it on 2026-12-11. Venice reports the cost
+# of every response in-band, and a provider-reported cost wins over these
+# rates, so the rows price only what a response failed to report.
 #
 # The Claude rows carry `cache_breakpoints`: Venice's Anthropic upstream
 # caches nothing automatically, so the codec forwards cache_control
@@ -15,8 +16,7 @@
 # models; re-probe when Venice's Anthropic path starts returning reasoning.
 #
 # Claude Fable 5.1 was added on 2026-09-01 from the live listing and probes.
-# Venice lists it at Anthropic's own rates ($10/$50, cache reads $0.25),
-# below its marked-up Fable 5 rates; the listing wins.
+# Venice lists it at Anthropic's own rates ($10/$50, cache reads $0.25).
 #
 # GPT-6 Sol and Luna were added on 2026-09-22 from the live listing and
 # probes; see the comment above their rows.
@@ -106,7 +106,7 @@ api_model = "grok-4-6"
 limits = { context_tokens = 500000, max_output_tokens = 200000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 2270000, output_usd_micros_per_million = 6800000, cached_input_usd_micros_per_million = 570000 }
+pricing = { input_usd_micros_per_million = 2270000, output_usd_micros_per_million = 6800000, cached_input_usd_micros_per_million = 570000, long_context = { above_input_tokens = 200000, input_usd_micros_per_million = 4530000, output_usd_micros_per_million = 13600000, cached_input_usd_micros_per_million = 1130000 } }
 
 # Grok 4.7 was added on 2026-11-30 from GET /api/v1/models (id, context,
 # image input, effort options, prices, with the higher rates above 200,000
@@ -157,7 +157,7 @@ api_model = "deepseek-v4-flash-0731"
 limits = { context_tokens = 1000000, max_output_tokens = 32768 }
 capabilities = { text = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 175000, output_usd_micros_per_million = 350000, cached_input_usd_micros_per_million = 35000 }
+pricing = { input_usd_micros_per_million = 130000, output_usd_micros_per_million = 260000, cached_input_usd_micros_per_million = 28000 }
 
 [providers.venice.models."deepseek-v4.1-flash"]
 display_name = "DeepSeek V4.1 Flash"
@@ -181,7 +181,7 @@ api_model = "gemini-4-carbon"
 limits = { context_tokens = 1000000, max_output_tokens = 65536 }
 capabilities = { text = true, images = true, audio = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false }, reasoning_effort = { minimal = false, low = true, medium = true, high = true, xhigh = false, max = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 2500000, output_usd_micros_per_million = 12500000, cached_input_usd_micros_per_million = 125000 }
+pricing = { input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 25000000, cached_input_usd_micros_per_million = 250000 }
 
 [providers.venice.models."gemini-4-carbon".metadata.agent]
 profile = "gemini"
@@ -192,7 +192,7 @@ api_model = "gemini-4-argon"
 limits = { context_tokens = 1000000, max_output_tokens = 65536 }
 capabilities = { text = true, images = true, audio = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false }, reasoning_effort = { minimal = false, low = true, medium = true, high = true, xhigh = false, max = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 2500000, output_usd_micros_per_million = 12500000, cached_input_usd_micros_per_million = 125000 }
+pricing = { input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 25000000, cached_input_usd_micros_per_million = 250000 }
 
 [providers.venice.models."gemini-4-argon".metadata.agent]
 profile = "gemini"
@@ -302,7 +302,7 @@ api_model = "claude-fable-5"
 limits = { context_tokens = 1000000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true, cache_breakpoints = true }
-pricing = { input_usd_micros_per_million = 12000000, output_usd_micros_per_million = 60000000, cached_input_usd_micros_per_million = 1200000, cache_write_usd_micros_per_million = 15000000 }
+pricing = { input_usd_micros_per_million = 10000000, output_usd_micros_per_million = 50000000, cached_input_usd_micros_per_million = 1000000, cache_write_usd_micros_per_million = 12500000 }
 
 [providers.venice.models."claude-fable-5".metadata.agent]
 profile = "claude-5"
@@ -313,14 +313,14 @@ profile = "claude-5"
 # upstream 400. A silent downgrade is not support, so the row claims tools
 # without forced_tool_choice. A temperature was accepted, and effort `max`
 # drew far more output tokens than no effort, so the row claims sampling and
-# effort levels. Venice lists it at $4.80/$24 (1.2x Anthropic's rates).
+# effort levels. Venice lists it at Anthropic's rates.
 [providers.venice.models."claude-opus-5.5"]
 display_name = "Claude Opus 5.5"
 api_model = "claude-opus-5-5"
 limits = { context_tokens = 1000000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = false, named = false }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true, cache_breakpoints = true }
-pricing = { input_usd_micros_per_million = 4800000, output_usd_micros_per_million = 24000000, cached_input_usd_micros_per_million = 240000, cache_write_usd_micros_per_million = 6000000 }
+pricing = { input_usd_micros_per_million = 4000000, output_usd_micros_per_million = 20000000, cached_input_usd_micros_per_million = 200000, cache_write_usd_micros_per_million = 5000000 }
 
 [providers.venice.models."claude-opus-5.5".metadata.agent]
 profile = "claude-5"
@@ -331,7 +331,7 @@ api_model = "claude-opus-5"
 limits = { context_tokens = 1000000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { cache_breakpoints = true }
-pricing = { input_usd_micros_per_million = 6000000, output_usd_micros_per_million = 30000000, cached_input_usd_micros_per_million = 600000, cache_write_usd_micros_per_million = 7500000 }
+pricing = { input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 25000000, cached_input_usd_micros_per_million = 500000, cache_write_usd_micros_per_million = 6250000 }
 
 [providers.venice.models."claude-opus-5".metadata.agent]
 profile = "claude-5"
@@ -378,7 +378,7 @@ api_model = "claude-opus-4-8"
 limits = { context_tokens = 1000000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { cache_breakpoints = true }
-pricing = { input_usd_micros_per_million = 6000000, output_usd_micros_per_million = 30000000, cached_input_usd_micros_per_million = 600000, cache_write_usd_micros_per_million = 7500000 }
+pricing = { input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 25000000, cached_input_usd_micros_per_million = 500000, cache_write_usd_micros_per_million = 6250000 }
 
 [providers.venice.models."claude-opus-4.8".metadata.agent]
 profile = "anthropic"
@@ -436,15 +436,15 @@ profile = "gpt6"
 # prompt with no reason to call the tool, tool calls worked at effort
 # `high`, a temperature was accepted, and effort `max` reasoned. `stop` is a
 # 400 ("stop is not supported by this model"), as it now is on GPT-5.6.
-# Venice lists both at 1.25x OpenAI's rates, with its own long-context tier
-# above 272,000 prompt tokens.
+# Venice lists both at OpenAI's rates, with a long-context tier above
+# 272,000 prompt tokens.
 [providers.venice.models."gpt-6-sol"]
 display_name = "GPT-6 Sol"
 api_model = "openai-gpt-6-sol"
 limits = { context_tokens = 1050000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 2500000, output_usd_micros_per_million = 12500000, cached_input_usd_micros_per_million = 250000, cache_write_usd_micros_per_million = 3125000, long_context = { above_input_tokens = 272000, input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 18750000, cached_input_usd_micros_per_million = 500000, cache_write_usd_micros_per_million = 6250000 } }
+pricing = { input_usd_micros_per_million = 2000000, output_usd_micros_per_million = 10000000, cached_input_usd_micros_per_million = 200000, cache_write_usd_micros_per_million = 2500000, long_context = { above_input_tokens = 272000, input_usd_micros_per_million = 4000000, output_usd_micros_per_million = 15000000, cached_input_usd_micros_per_million = 400000, cache_write_usd_micros_per_million = 5000000 } }
 
 [providers.venice.models."gpt-6-sol".metadata.agent]
 profile = "gpt6"
@@ -455,7 +455,7 @@ api_model = "openai-gpt-6-luna"
 limits = { context_tokens = 1050000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 125000, output_usd_micros_per_million = 625000, cached_input_usd_micros_per_million = 12500, cache_write_usd_micros_per_million = 156250, long_context = { above_input_tokens = 272000, input_usd_micros_per_million = 250000, output_usd_micros_per_million = 937500, cached_input_usd_micros_per_million = 25000, cache_write_usd_micros_per_million = 312500 } }
+pricing = { input_usd_micros_per_million = 100000, output_usd_micros_per_million = 500000, cached_input_usd_micros_per_million = 10000, cache_write_usd_micros_per_million = 125000, long_context = { above_input_tokens = 272000, input_usd_micros_per_million = 200000, output_usd_micros_per_million = 750000, cached_input_usd_micros_per_million = 20000, cache_write_usd_micros_per_million = 250000 } }
 
 [providers.venice.models."gpt-6-luna".metadata.agent]
 profile = "gpt6"
@@ -466,7 +466,7 @@ api_model = "openai-gpt-56-sol"
 limits = { context_tokens = 1000000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 6250000, output_usd_micros_per_million = 37500000, cached_input_usd_micros_per_million = 625000, cache_write_usd_micros_per_million = 7812500 }
+pricing = { input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 30000000, cached_input_usd_micros_per_million = 500000, cache_write_usd_micros_per_million = 6250000, long_context = { above_input_tokens = 272000, input_usd_micros_per_million = 10000000, output_usd_micros_per_million = 45000000, cached_input_usd_micros_per_million = 1000000, cache_write_usd_micros_per_million = 12500000 } }
 
 [providers.venice.models."gpt-5.6-sol".metadata.agent]
 profile = "gpt56"
@@ -477,20 +477,18 @@ api_model = "openai-gpt-56-terra"
 limits = { context_tokens = 1000000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 3125000, output_usd_micros_per_million = 18750000, cached_input_usd_micros_per_million = 312500, cache_write_usd_micros_per_million = 3906250 }
+pricing = { input_usd_micros_per_million = 2000000, output_usd_micros_per_million = 12000000, cached_input_usd_micros_per_million = 200000, cache_write_usd_micros_per_million = 2500000, long_context = { above_input_tokens = 272000, input_usd_micros_per_million = 4000000, output_usd_micros_per_million = 18000000, cached_input_usd_micros_per_million = 400000, cache_write_usd_micros_per_million = 5000000 } }
 
 [providers.venice.models."gpt-5.6-terra".metadata.agent]
 profile = "gpt56"
 
-# Luna's listed rates are repeating decimals (0.26666667 USD per million);
-# the micro rates round to the nearest whole micro.
 [providers.venice.models."gpt-5.6-luna"]
 display_name = "GPT-5.6 Luna"
 api_model = "openai-gpt-56-luna"
 limits = { context_tokens = 1000000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 266667, output_usd_micros_per_million = 1600000, cached_input_usd_micros_per_million = 26667, cache_write_usd_micros_per_million = 333333 }
+pricing = { input_usd_micros_per_million = 200000, output_usd_micros_per_million = 1200000, cached_input_usd_micros_per_million = 20000, cache_write_usd_micros_per_million = 250000, long_context = { above_input_tokens = 272000, input_usd_micros_per_million = 400000, output_usd_micros_per_million = 1800000, cached_input_usd_micros_per_million = 40000, cache_write_usd_micros_per_million = 500000 } }
 
 [providers.venice.models."gpt-5.6-luna".metadata.agent]
 profile = "gpt56"
@@ -501,4 +499,4 @@ api_model = "openai-gpt-55"
 limits = { context_tokens = 1000000, max_output_tokens = 131072 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 6250000, output_usd_micros_per_million = 37500000, cached_input_usd_micros_per_million = 625000 }
+pricing = { input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 30000000, cached_input_usd_micros_per_million = 500000, long_context = { above_input_tokens = 272000, input_usd_micros_per_million = 10000000, output_usd_micros_per_million = 45000000, cached_input_usd_micros_per_million = 1000000 } }
