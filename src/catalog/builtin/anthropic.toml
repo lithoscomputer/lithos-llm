@@ -9,10 +9,12 @@
 # maximum`, agreeing with Anthropic's current context-window guide. Live
 # behavior wins, so that row stays at 200k.
 #
-# Fabro's fast rates for Opus 4.7 and 4.6 are stale. Anthropic documents fast
-# mode only for Opus 5 and Opus 4.8; Opus 4.7 rejects it, while Opus 4.6 runs
-# at standard speed and standard rates. Anthropic also corrected Sonnet 5's
-# launch price to a permanent $2/$10 per million tokens.
+# Fabro's fast rates for Opus 4.7 and 4.6 are stale. Opus 4.7 rejects fast
+# mode, while Opus 4.6 runs at standard speed and standard rates. By
+# 2026-12-12 Anthropic's fast mode and pricing pages listed it only for Fable
+# 5.2, Mythos 5.2, Opus 5.5, and Opus 5, so Opus 4.8 lost its fast rates
+# then. Anthropic also corrected Sonnet 5's launch price to a permanent
+# $2/$10 per million tokens.
 #
 # Claude Fable 5.1 was added on 2026-09-01 from its release notes and the live
 # listing. The `fable` and `claude-fable` aliases stayed on Fable 5 then.
@@ -208,9 +210,9 @@ api_model = "claude-opus-4-8"
 limits = { context_tokens = 1000000, max_output_tokens = 128000 }
 # Opus 4.8 takes all five effort levels and rejects non-default sampling values.
 # Takes mid-conversation system turns (probed 2026-09-01).
-capabilities = { text = true, images = true, documents = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = true, named = true }, speed = { fast = true, economical = false } }
+capabilities = { text = true, images = true, documents = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 protocol_options = { system_turns = true, reasoning_effort_levels = true }
-pricing = { input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 25000000, cached_input_usd_micros_per_million = 500000, cache_write_usd_micros_per_million = 6250000, long_cache_write_usd_micros_per_million = 10000000, speed = { fast = { input_usd_micros_per_million = 10000000, output_usd_micros_per_million = 50000000, cached_input_usd_micros_per_million = 1000000, cache_write_usd_micros_per_million = 12500000, long_cache_write_usd_micros_per_million = 20000000 } } }
+pricing = { input_usd_micros_per_million = 5000000, output_usd_micros_per_million = 25000000, cached_input_usd_micros_per_million = 500000, cache_write_usd_micros_per_million = 6250000, long_cache_write_usd_micros_per_million = 10000000 }
 family = "claude-4"
 training_cutoff = "2026-01-01"
 knowledge_cutoff = "Jan 2026"
