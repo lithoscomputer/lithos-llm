@@ -22,7 +22,7 @@ use std::time::Duration;
 use futures_util::StreamExt as _;
 use reqwest::{Client, RequestBuilder, Response as HttpResponse};
 
-pub(crate) use self::body::{JsonResponse, provider_error};
+pub(crate) use self::body::{JsonResponse, error_response, provider_error};
 use self::body::{http_error, json_response};
 #[cfg(feature = "bedrock")]
 use self::event_stream::EventStreamFramer;

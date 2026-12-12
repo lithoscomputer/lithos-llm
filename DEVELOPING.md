@@ -33,15 +33,16 @@ mise run setup
 | `mise run check:nightly` | Run the extended verification gate |
 | `mise run check:catalog-only` | Verify the catalog-only feature boundary |
 | `mise run check:features` | Check each feature and the AWS SDK boundary |
-| `mise run check:prices` | Compare Anthropic and OpenAI catalog prices with the providers' pricing pages |
+| `mise run check:prices` | Compare Anthropic, OpenAI, and Venice catalog prices with the providers' published prices |
 
 Run `mise run check` before opening a pull request.
 
-`check:prices` reads the providers' live pages, so it is not part of `check`.
-Run it after changing a price and on a schedule: it exits 1 when a rate the
-catalog models differs from the page, and lists the rates the schema cannot
-hold, such as batch rates, as not modelled. Name models after `--` to check
-only those, as in `mise run check:prices -- claude-opus-5.5`.
+`check:prices` reads the providers' live pages and Venice's live model
+listing, so it is not part of `check`. Run it after changing a price and on a
+schedule: it exits 1 when a rate the catalog models differs from the page, and
+lists the rates the schema cannot hold, such as batch rates, as not modelled.
+Name models after `--` to check only those, as in
+`mise run check:prices -- claude-opus-5.5`.
 
 ## Rust policy
 

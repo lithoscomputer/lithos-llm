@@ -33,7 +33,7 @@ use lithos_llm::types::{
     ToolChoice, ToolDefinition, ToolInput,
 };
 use lithos_llm::{Client, Evaluation, Request, Verdict};
-use reqwest::header::HeaderValue;
+use reqwest::header::{HeaderMap, HeaderValue};
 use serde_json::json;
 use tokio::spawn;
 use tokio::task::yield_now;
@@ -3118,6 +3118,55 @@ fn anthropic_takes_an_api_key_or_a_bearer_token() -> Result<(), Box<dyn StdError
     assert_eq!(headers.len(), 1);
     assert_eq!(headers["authorization"], "Bearer sk-ant-oat01");
     assert!(headers["authorization"].is_sensitive());
+    Ok(())
+}
+
+#[test]
+fn error_responses_classify_as_the_client_classifies_them() -> Result<(), Box<dyn StdError>> {
+    let catalog = Catalog::builder().with_builtin().build()?;
+    let openai = catalog.provider("openai")?;
+    let venice = catalog.provider("venice")?;
+    let anthropic = catalog.provider("anthropic")?;
+    let headers = |pairs: &[(&'static str, &'static str)]| {
+        let mut map = HeaderMap::new();
+        for (name, value) in pairs {
+            map.insert(*name, HeaderValue::from_static(value));
+        }
+        map
+    };
+
+    // A spent account is not a throttle: waiting never clears it.
+    let error = openai.error_from_response(
+        429,
+        &headers(&[]),
+        br#"{"error":{"message":"You exceeded your current quota.","type":"insufficient_quota","code":"insufficient_quota"}}"#,
+    );
+    assert_eq!(error.kind(), ErrorKind::QuotaExceeded);
+    assert_eq!(error.retry_classification(), RetryClassification::Never);
+    assert_eq!(error.status(), Some(429));
+
+    // A 429 without Retry-After advises the wait until its spent allowance
+    // resets.
+    let error = venice.error_from_response(
+        429,
+        &headers(&[
+            ("x-ratelimit-remaining-requests", "0"),
+            ("x-ratelimit-reset-requests", "6s"),
+        ]),
+        br#"{"error":"Rate limit exceeded"}"#,
+    );
+    assert_eq!(error.kind(), ErrorKind::RateLimit);
+    assert_eq!(error.provider_retry_after(), Some(Duration::from_secs(6)));
+
+    // Anthropic's 529 overloaded is a server failure, with its advised wait.
+    let error = anthropic.error_from_response(
+        529,
+        &headers(&[("retry-after", "7")]),
+        br#"{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}"#,
+    );
+    assert_eq!(error.kind(), ErrorKind::Server);
+    assert_eq!(error.provider_retry_after(), Some(Duration::from_secs(7)));
+    assert_eq!(error.provider(), Some(&ProviderId::new("anthropic")));
     Ok(())
 }
 

@@ -11,7 +11,7 @@ use thiserror::Error;
 use super::model::{ModelRecord, is_false};
 use super::{CatalogError, CatalogModel, Endpoints, endpoints};
 #[cfg(feature = "runtime")]
-use crate::transport::default_header_map;
+use crate::transport::{default_header_map, error_response};
 
 macro_rules! string_id {
     ($(#[$meta:meta])* $name:ident) => {
@@ -480,6 +480,31 @@ impl CatalogProvider {
     #[cfg(feature = "runtime")]
     pub fn default_http_headers(&self) -> Result<HeaderMap, crate::Error> {
         default_header_map(&self.id, &self.default_headers)
+    }
+
+    /// The error the client reports for an HTTP error response from this
+    /// provider, for callers that make their own requests to it, such as a
+    /// proxy that decides whether to fail over.
+    ///
+    /// `status`, `headers`, and `body` are the response's, as received. The
+    /// error's [`kind`](crate::Error::kind) says what failed, such as
+    /// [`RateLimit`](crate::types::ErrorKind::RateLimit) for a throttle and
+    /// [`QuotaExceeded`](crate::types::ErrorKind::QuotaExceeded) for an
+    /// account out of credit, which waiting never clears;
+    /// [`retry_classification`](crate::Error::retry_classification) says
+    /// whether the same request may be sent again; and
+    /// [`provider_retry_after`](crate::Error::provider_retry_after) is the
+    /// wait the provider advised, from `Retry-After` as seconds or an HTTP
+    /// date, or for a 429 without one, from its rate-limit reset headers.
+    /// The provider's message, code, and body are on the error too.
+    #[cfg(feature = "runtime")]
+    pub fn error_from_response(
+        &self,
+        status: u16,
+        headers: &HeaderMap,
+        body: &[u8],
+    ) -> crate::Error {
+        error_response(self, status, headers, body)
     }
 
     /// Raw adapter options for this provider.
