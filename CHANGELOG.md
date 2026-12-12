@@ -6,6 +6,11 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- The built-in catalog adds Claude Mythos 5.2 (`claude-mythos-5.2`) to the
+  `anthropic` provider: Fable 5.2's limits, capabilities, and prices, fast
+  mode included, for organizations Anthropic has verified. It takes no
+  aliases, so `fable` still resolves to Fable 5.2.
+
 - The Venice rows take Venice's live listing of 2026-12-11. Gemini 4 Carbon
   and Argon rise to $5/$25 per million tokens from $2.50/$12.50. Claude Fable
   5, Opus 5.5, Opus 5, and Opus 4.8, GPT-6 Sol and Luna, GPT-5.6 Sol, Terra,
