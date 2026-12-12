@@ -1,8 +1,10 @@
-//! Compares the built-in catalog's Anthropic and OpenAI prices with the
-//! providers' published pricing pages.
+//! Compares the built-in catalog's Anthropic, OpenAI, and Venice prices with
+//! the providers' published prices.
 //!
-//! `mise run check:prices` downloads the Markdown form of both pages and runs
-//! this with their paths: `check_prices <anthropic.md> <openai.md> [model...]`.
+//! `mise run check:prices` downloads the Markdown form of Anthropic's and
+//! OpenAI's pricing pages and Venice's model listing, whose rates are the
+//! Venice rows' source, and runs this with their paths:
+//! `check_prices <anthropic.md> <openai.md> <venice.json> [model...]`.
 //! Naming models limits the report to those canonical ids.
 //!
 //! Each catalog rate is the rate an estimate actually charges: the row's
@@ -24,6 +26,7 @@ use std::{env, fs, io};
 
 use lithos_llm::catalog::{Catalog, CatalogModel, Pricing};
 use lithos_llm::types::Speed;
+use serde_json::Value;
 
 type BoxError = Box<dyn StdError>;
 
@@ -40,18 +43,23 @@ fn main() -> ExitCode {
 
 fn run() -> Result<bool, BoxError> {
     let mut args = env::args().skip(1);
-    let (Some(anthropic), Some(openai)) = (args.next(), args.next()) else {
-        return Err("usage: check_prices <anthropic.md> <openai.md> [model...]".into());
+    let (Some(anthropic), Some(openai), Some(venice)) = (args.next(), args.next(), args.next())
+    else {
+        return Err(
+            "usage: check_prices <anthropic.md> <openai.md> <venice.json> [model...]".into(),
+        );
     };
     let only: Vec<String> = args.collect();
     let anthropic = AnthropicPage::parse(&fs::read_to_string(anthropic)?)?;
     let openai = OpenAiPage::parse(&fs::read_to_string(openai)?)?;
+    let venice = VenicePage::parse(&fs::read_to_string(venice)?)?;
     let catalog = Catalog::builder().with_builtin().build()?;
 
     let mut report = Report::default();
     for (provider, page) in [
         ("anthropic", Page::Anthropic(&anthropic)),
         ("openai", Page::OpenAi(&openai)),
+        ("venice", Page::Venice(&venice)),
     ] {
         for model in catalog.provider(provider)?.models() {
             if !only.is_empty() && !only.iter().any(|id| id == model.id().as_str()) {
@@ -60,6 +68,7 @@ fn run() -> Result<bool, BoxError> {
             let rates = match page {
                 Page::Anthropic(page) => page.rates(model),
                 Page::OpenAi(page) => page.rates(model),
+                Page::Venice(page) => page.rates(model),
             };
             report.add(
                 &format!("{provider}/{}", model.id()),
@@ -77,6 +86,7 @@ fn run() -> Result<bool, BoxError> {
 enum Page<'a> {
     Anthropic(&'a AnthropicPage),
     OpenAi(&'a OpenAiPage),
+    Venice(&'a VenicePage),
 }
 
 /// One rate as the page and the catalog state it.
@@ -652,6 +662,114 @@ fn prompt_threshold(cell: &str) -> Option<(u64, bool)> {
     Some((digits.parse().ok()?, long))
 }
 
+/// One Venice model's rates per million tokens, from `GET /api/v1/models`:
+/// input, output, cache read, and cache write.
+type VeniceRow = [Option<u64>; 4];
+
+/// The `pricing` keys of a [`VeniceRow`], in its order.
+const VENICE_KEYS: [&str; 4] = ["input", "output", "cache_input", "cache_write"];
+
+#[derive(Debug, Default)]
+struct VenicePage {
+    /// By Venice's model id: its rates, and the prompt length above which
+    /// its long-context rates apply, with those rates.
+    models: BTreeMap<String, (VeniceRow, Option<(u64, VeniceRow)>)>,
+}
+
+impl VenicePage {
+    fn parse(json: &str) -> Result<Self, BoxError> {
+        let listing: Value = serde_json::from_str(json)?;
+        let data = listing["data"]
+            .as_array()
+            .ok_or("Venice's model listing has no data")?;
+        let mut models = BTreeMap::new();
+        for model in data {
+            let pricing = &model["model_spec"]["pricing"];
+            let (Some(id), true) = (model["id"].as_str(), pricing.is_object()) else {
+                continue;
+            };
+            let long = match pricing.get("extended") {
+                Some(extended) => Some((
+                    extended["context_token_threshold"]
+                        .as_u64()
+                        .ok_or_else(|| format!("Venice's {id} has no long-context threshold"))?,
+                    venice_row(extended)?,
+                )),
+                None => None,
+            };
+            models.insert(id.to_owned(), (venice_row(pricing)?, long));
+        }
+        Ok(Self { models })
+    }
+
+    fn rates(&self, model: &CatalogModel) -> Vec<Rate> {
+        let Some((row, long)) = self.models.get(model.api_model()) else {
+            return Vec::new();
+        };
+        let pricing = model.pricing().unwrap_or_default();
+        let mut rates = Vec::new();
+        let threshold = long.map(|(threshold, _)| threshold);
+        let catalog_threshold = pricing.long_context.map(|long| long.above_input_tokens);
+        if threshold.is_some() || catalog_threshold.is_some() {
+            rates.push(Rate {
+                tokens: true,
+                ..Rate::usd(
+                    "Long-context threshold (input tokens)",
+                    threshold,
+                    catalog_threshold,
+                )
+            });
+        }
+        let short = pricing.for_input_tokens(threshold.unwrap_or(0));
+        venice_rows(&mut rates, "", row, &short);
+        if let Some((threshold, long)) = long {
+            let catalog = pricing.for_input_tokens(threshold + 1);
+            venice_rows(&mut rates, "Long context ", long, &catalog);
+        }
+        rates
+    }
+}
+
+/// The rates in one Venice `pricing` object or its `extended` tier.
+fn venice_row(pricing: &Value) -> Result<VeniceRow, BoxError> {
+    let mut row = [None; 4];
+    for (slot, key) in row.iter_mut().zip(VENICE_KEYS) {
+        if let Some(usd) = pricing[key].get("usd") {
+            *slot = Some(venice_price(&usd.to_string())?);
+        }
+    }
+    Ok(row)
+}
+
+/// A Venice dollar amount, such as `0.0075` or `0.26666667`, as
+/// micro-dollars rounded to the nearest one, as the catalog rounds it.
+fn venice_price(amount: &str) -> Result<u64, BoxError> {
+    if !amount.chars().all(|c| c.is_ascii_digit() || c == '.') {
+        return Err(format!("Venice price {amount:?} is not a plain decimal").into());
+    }
+    let (dollars, fraction) = amount.split_once('.').unwrap_or((amount, ""));
+    let (micros, rest) = fraction.split_at(fraction.len().min(6));
+    let micros: u64 = format!("{micros:0<6}").parse()?;
+    let round_up = rest.chars().next().is_some_and(|digit| digit >= '5');
+    Ok(dollars.parse::<u64>()? * 1_000_000 + micros + u64::from(round_up))
+}
+
+fn venice_rows(rates: &mut Vec<Rate>, prefix: &str, row: &VeniceRow, catalog: &Pricing) {
+    let catalog = [
+        catalog.input_usd_micros_per_million,
+        catalog.output_usd_micros_per_million,
+        catalog.cached_input_usd_micros_per_million,
+        catalog.cache_write_usd_micros_per_million,
+    ];
+    for ((label, page), catalog) in ["input", "output", "cache read", "cache write"]
+        .into_iter()
+        .zip(row)
+        .zip(catalog)
+    {
+        rates.push(Rate::usd(format!("{prefix}{label}"), *page, catalog));
+    }
+}
+
 /// A `$1.25 / MTok`-style cell as micro-dollars, exactly.
 fn price(cell: &str) -> Result<u64, BoxError> {
     let amount: String = cell
@@ -688,7 +806,7 @@ mod tests {
 
     use lithos_llm::catalog::Catalog;
 
-    use super::{AnthropicPage, OpenAiPage, Rate, Verdict, price, usd};
+    use super::{AnthropicPage, OpenAiPage, Rate, VenicePage, Verdict, price, usd, venice_price};
 
     const ANTHROPIC: &str = "\
 ## Model pricing
@@ -750,6 +868,21 @@ mod tests {
 
 Short context: ≤272K input tokens. Long context: >272K input tokens.
 ";
+
+    /// Venice's listing, cut to two models: Gemini 4 Argon at the stale
+    /// $2.50 input rate, and Grok 4.6 with its long-context rates.
+    const VENICE: &str = r#"{"data": [
+        {"id": "gemini-4-argon", "model_spec": {"pricing": {
+            "input": {"usd": 2.5, "diem": 2.5}, "cache_input": {"usd": 0.25, "diem": 0.25},
+            "output": {"usd": 25, "diem": 25}}}},
+        {"id": "grok-4-6", "model_spec": {"pricing": {
+            "input": {"usd": 2.27, "diem": 2.27}, "cache_input": {"usd": 0.57, "diem": 0.57},
+            "output": {"usd": 6.8, "diem": 6.8},
+            "extended": {"context_token_threshold": 200000,
+                "input": {"usd": 4.53, "diem": 4.53}, "output": {"usd": 13.6, "diem": 13.6},
+                "cache_input": {"usd": 1.13, "diem": 1.13}}}}},
+        {"id": "a-model-without-pricing", "model_spec": {}}
+    ]}"#;
 
     /// The verdict on the rate labelled `label`.
     fn verdict(rates: &[Rate], label: &str) -> Option<Verdict> {
@@ -813,5 +946,41 @@ Short context: ≤272K input tokens. Long context: >272K input tokens.
         let fast_long = rates.iter().find(|rate| rate.label == "Fast long input");
         assert_eq!(fast_long.and_then(|rate| rate.page), Some(8_000_000));
         Ok(())
+    }
+
+    #[test]
+    fn venice_rates_check_the_listing_and_its_long_context_tier() -> Result<(), Box<dyn Error>> {
+        let page = VenicePage::parse(VENICE)?;
+        let catalog = Catalog::builder().with_builtin().build()?;
+        let venice = catalog.provider("venice")?;
+
+        let argon = page.rates(venice.model("gemini-4-argon").ok_or("gemini-4-argon")?);
+        assert_eq!(verdict(&argon, "input"), Some(Verdict::Wrong));
+        assert_eq!(verdict(&argon, "output"), Some(Verdict::Match));
+        assert_eq!(verdict(&argon, "cache read"), Some(Verdict::Match));
+
+        let grok = page.rates(venice.model("grok-4.6").ok_or("grok-4.6")?);
+        assert_eq!(
+            verdict(&grok, "Long-context threshold (input tokens)"),
+            Some(Verdict::Match)
+        );
+        assert_eq!(verdict(&grok, "Long context output"), Some(Verdict::Match));
+        assert_eq!(verdict(&grok, "input"), Some(Verdict::Match));
+
+        // A row the listing does not price is not on the page.
+        assert!(
+            page.rates(venice.model("kimi-k3").ok_or("kimi-k3")?)
+                .is_empty()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn venice_prices_round_to_the_nearest_micro() {
+        assert_eq!(venice_price("0.0075").ok(), Some(7_500));
+        assert_eq!(venice_price("25").ok(), Some(25_000_000));
+        assert_eq!(venice_price("0.26666667").ok(), Some(266_667));
+        assert_eq!(venice_price("0.13333333").ok(), Some(133_333));
+        assert!(venice_price("1e-7").is_err());
     }
 }
