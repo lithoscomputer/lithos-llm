@@ -252,16 +252,17 @@ run = "cargo nextest run --cargo-quiet --status-level fail --show-progress none 
 # schedule, not ours. Run it on a schedule and when touching catalog prices.
 [tasks."check:prices"]
 quiet = true
-description = "Compare Anthropic and OpenAI catalog prices with the providers' pricing pages"
+description = "Compare Anthropic, OpenAI, and Venice catalog prices with the providers' published prices"
 run = """
 set -e
 pages=$(mktemp -d)
 trap 'rm -rf "$pages"' EXIT
 curl -fsSL https://platform.claude.com/docs/en/about-claude/pricing.md -o "$pages/anthropic.md"
 curl -fsSL https://developers.openai.com/api/docs/pricing.md -o "$pages/openai.md"
+curl -fsSL 'https://api.venice.ai/api/v1/models?type=text' -o "$pages/venice.json"
 echo "Pages read $(date -u +%Y-%m-%dT%H:%MZ)"
 echo
-cargo run -q --locked --example check_prices -- "$pages/anthropic.md" "$pages/openai.md" "$@"
+cargo run -q --locked --example check_prices -- "$pages/anthropic.md" "$pages/openai.md" "$pages/venice.json" "$@"
 """
 
 [tasks."check:msrv"]

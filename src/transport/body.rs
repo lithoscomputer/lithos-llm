@@ -104,8 +104,26 @@ pub(super) async fn http_error(
     provider: &CatalogProvider,
     body_limit: usize,
 ) -> Error {
-    let status = response.status();
-    let headers = response.headers();
+    let status = response.status().as_u16();
+    let headers = response.headers().clone();
+    let body = match bounded_body(response, provider, body_limit).await {
+        Ok(body) => body,
+        Err(error) if error.kind() == ErrorKind::ResourceLimit => {
+            return error.with_status(status);
+        }
+        Err(_) => Vec::new(),
+    };
+    error_response(provider, status, &headers, &body)
+}
+
+/// Classifies an HTTP error response the caller has already read: its
+/// status, headers, and body.
+pub(crate) fn error_response(
+    provider: &CatalogProvider,
+    status: u16,
+    headers: &HeaderMap,
+    body: &[u8],
+) -> Error {
     // `Retry-After` comes first. A 429 without one may still say when the
     // spent allowance resets, as Venice's per-minute limits do.
     let advised = headers
@@ -113,20 +131,14 @@ pub(super) async fn http_error(
         .and_then(|value| value.to_str().ok())
         .and_then(classify::parse_retry_after)
         .or_else(|| {
-            if status != StatusCode::TOO_MANY_REQUESTS {
+            if status != StatusCode::TOO_MANY_REQUESTS.as_u16() {
                 return None;
             }
             let now = SystemTime::now().duration_since(UNIX_EPOCH).ok()?;
             rate_limit_reset_wait(headers, now)
         });
-    let data = match bounded_body(response, provider, body_limit).await {
-        Ok(body) => error_body(&String::from_utf8_lossy(&body)),
-        Err(error) if error.kind() == ErrorKind::ResourceLimit => {
-            return error.with_status(status.as_u16());
-        }
-        Err(_) => None,
-    };
-    provider_error(provider, Some(status.as_u16()), data, advised)
+    let data = error_body(&String::from_utf8_lossy(body));
+    provider_error(provider, Some(status), data, advised)
 }
 
 /// The most characters of a non-JSON error body an error message keeps.

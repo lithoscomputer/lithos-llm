@@ -77,6 +77,23 @@ family = "claude-5"
 [providers.anthropic.models."claude-fable-5.2".metadata.agent]
 profile = "claude-5"
 
+# Mythos 5.2 is Fable 5.2 for organizations Anthropic has verified: the same
+# limits, capabilities, and prices, fast mode included, from Anthropic's
+# model and pricing pages on 2026-12-11. Only such an organization's key can
+# call it; any other gets Anthropic's error. It has no aliases, so `fable`
+# and `claude-fable` stay on Fable 5.2.
+[providers.anthropic.models."claude-mythos-5.2"]
+display_name = "Claude Mythos 5.2"
+api_model = "claude-mythos-5-2"
+limits = { context_tokens = 1000000, max_output_tokens = 128000 }
+capabilities = { text = true, images = true, documents = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = false, named = false }, speed = { fast = true, economical = false } }
+protocol_options = { system_turns = true, reasoning_effort_levels = true }
+pricing = { input_usd_micros_per_million = 8000000, output_usd_micros_per_million = 40000000, cached_input_usd_micros_per_million = 200000, cache_write_usd_micros_per_million = 10000000, long_cache_write_usd_micros_per_million = 16000000, speed = { fast = { input_usd_micros_per_million = 16000000, output_usd_micros_per_million = 80000000, cached_input_usd_micros_per_million = 400000, cache_write_usd_micros_per_million = 20000000, long_cache_write_usd_micros_per_million = 32000000 } } }
+family = "claude-5"
+
+[providers.anthropic.models."claude-mythos-5.2".metadata.agent]
+profile = "claude-5"
+
 [providers.anthropic.models."claude-fable-5.1"]
 display_name = "Claude Fable 5.1"
 api_model = "claude-fable-5-1"
