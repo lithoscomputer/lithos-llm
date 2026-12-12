@@ -184,6 +184,7 @@ fn the_codex_roster_is_the_verified_platform_subset() -> TestResult {
         "gpt-6.1-terra",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
+        "gpt-6.3-astra",
     ] {
         assert!(expected.remove(unverified));
     }

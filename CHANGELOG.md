@@ -6,6 +6,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- GPT-6.3 Astra (`gpt-6.3-astra`) joins the built-in catalog on OpenAI, at
+  GPT-6.2 Astra's rates ($8/$40, 2x/1.5x above 272K input tokens) and with
+  fast mode but neither Ultrafast nor Flex, from its model and pricing pages
+  on 2026-12-12. Nothing was probed live, so it has an E2E catalog row but no
+  cells, and it is not on the Codex seat until its availability there is
+  verified. The `astra` and `gpt-astra` aliases stay on GPT-6.2 Astra.
+
 - `credentials::AnthropicFederation` authenticates to Anthropic through
   workload identity federation. It gets a JWT from an `IdentityTokenSource`
   for each exchange (`IdentityTokenFile` rereads a file, such as a
