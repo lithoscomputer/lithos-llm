@@ -139,6 +139,15 @@ limits = { context_tokens = 1050000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = true, named = true } }
 protocol_options = { reasoning_effort_levels = true }
 
+# GPT-6.3 Astra follows the GPT-6.2 Astra row. Prices from GET /api/v1/models on 2026-12-12, the
+# same as 6.2's; no cells yet.
+[providers.openrouter.models."gpt-6.3-astra"]
+display_name = "GPT-6.3 Astra (via OpenRouter)"
+api_model = "openai/gpt-6.3-astra"
+limits = { context_tokens = 1050000, max_output_tokens = 128000 }
+capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = true, named = true } }
+protocol_options = { reasoning_effort_levels = true }
+
 # GPT-6.2 Astra follows the GPT-6 Sol row. Prices from GET /api/v1/models on 2026-11-19; no cells yet.
 [providers.openrouter.models."gpt-6.2-astra"]
 display_name = "GPT-6.2 Astra (via OpenRouter)"
