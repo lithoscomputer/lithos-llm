@@ -33,7 +33,7 @@ use lithos_llm::types::{
     ToolChoice, ToolDefinition, ToolInput,
 };
 use lithos_llm::{Client, Evaluation, Request, Verdict};
-use reqwest::header::HeaderValue;
+use reqwest::header::{HeaderMap, HeaderValue};
 use serde_json::json;
 use tokio::spawn;
 use tokio::task::yield_now;
@@ -3128,7 +3128,7 @@ fn error_responses_classify_as_the_client_classifies_them() -> Result<(), Box<dy
     let venice = catalog.provider("venice")?;
     let anthropic = catalog.provider("anthropic")?;
     let headers = |pairs: &[(&'static str, &'static str)]| {
-        let mut map = reqwest::header::HeaderMap::new();
+        let mut map = HeaderMap::new();
         for (name, value) in pairs {
             map.insert(*name, HeaderValue::from_static(value));
         }
