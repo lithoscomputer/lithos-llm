@@ -6,6 +6,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- `CatalogProvider::error_from_response` classifies an HTTP error response
+  a caller read itself, such as a proxy deciding whether to fail over, into
+  the `Error` the client reports for it: its kind (`RateLimit`,
+  `QuotaExceeded`, `Server`, and the rest), retry classification, and the
+  provider's advised wait from `Retry-After` or, for a 429 without one, the
+  rate-limit reset headers. The client's own error path now goes through it.
+
 - GPT-6.3 Astra (`gpt-6.3-astra`) joins the built-in catalog on OpenAI, at
   GPT-6.2 Astra's rates ($8/$40, 2x/1.5x above 272K input tokens) and with
   fast mode but neither Ultrafast nor Flex, from its model and pricing pages
