@@ -99,6 +99,25 @@ type = "bearer"
 [providers.openai.metadata.agent]
 profile = "openai"
 
+# GPT-6.3 Astra follows the GPT-6.2 Astra row at the same rates, from its
+# model page on 2026-12-12. The page says it supports Fast mode but not
+# Ultrafast, and lists Batch but no Flex tier, so the row claims fast only.
+# Its input is capped at 922,000 of the 1,050,000-token window. The `astra`
+# aliases stay on GPT-6.2 Astra until the models page recommends 6.3.
+[providers.openai.models."gpt-6.3-astra"]
+display_name = "GPT-6.3 Astra"
+api_model = "gpt-6.3-astra"
+limits = { context_tokens = 1050000, max_output_tokens = 128000 }
+capabilities = { text = true, images = true, documents = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, cache_routing = true, tool_choice = { required = true, named = true }, speed = { ultrafast = false, fast = true, economical = false } }
+protocol_options = { reasoning_effort_levels = true }
+pricing = { input_usd_micros_per_million = 8000000, output_usd_micros_per_million = 40000000, cached_input_usd_micros_per_million = 400000, cache_write_usd_micros_per_million = 10000000, long_cache_write_usd_micros_per_million = 20000000, long_context = { above_input_tokens = 272000, input_usd_micros_per_million = 16000000, output_usd_micros_per_million = 60000000, cached_input_usd_micros_per_million = 800000, cache_write_usd_micros_per_million = 20000000, long_cache_write_usd_micros_per_million = 40000000, scales_speeds = true }, speed = { fast = { input_usd_micros_per_million = 16000000, output_usd_micros_per_million = 80000000, cached_input_usd_micros_per_million = 800000, cache_write_usd_micros_per_million = 20000000, long_cache_write_usd_micros_per_million = 40000000 } } }
+family = "gpt-6"
+training_cutoff = "2026-05-18"
+knowledge_cutoff = "May 18, 2026"
+
+[providers.openai.models."gpt-6.3-astra".metadata.agent]
+profile = "gpt6"
+
 # GPT-6.2 Astra follows the GPT-6 Astra row. The model page lists fast mode at
 # 2x and Batch but no Flex tier, so the row claims no economical speed.
 [providers.openai.models."gpt-6.2-astra"]
