@@ -27,7 +27,7 @@
 # Each line's unversioned aliases follow the Anthropic and OpenAI rows to the
 # newest generally available model of the line: on 2026-11-23, Fable 5.2,
 # Sonnet 5.5, Haiku 5.5, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, and GPT-6
-# Luna.
+# Luna. On 2026-12-12 the Astra aliases moved to GPT-6.3 Astra.
 
 schema_version = 1
 
@@ -238,10 +238,23 @@ pricing = { input_usd_micros_per_million = 2000000, output_usd_micros_per_millio
 [providers.openrouter.models."gpt-6.2-sol".metadata.agent]
 profile = "gpt6"
 
+# GPT-6.3 Astra follows the GPT-6.2 Astra row. Prices from GET /api/v1/models on 2026-12-12, the
+# same as 6.2's; no cells yet.
+[providers.openrouter.models."gpt-6.3-astra"]
+display_name = "GPT-6.3 Astra (via OpenRouter)"
+aliases = ["astra", "gpt-astra"]
+api_model = "openai/gpt-6.3-astra"
+limits = { context_tokens = 1050000, max_output_tokens = 128000 }
+capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
+protocol_options = { reasoning_effort_levels = true }
+pricing = { input_usd_micros_per_million = 8000000, output_usd_micros_per_million = 40000000, cached_input_usd_micros_per_million = 400000, cache_write_usd_micros_per_million = 10000000, long_context = { above_input_tokens = 271999, input_usd_micros_per_million = 16000000, output_usd_micros_per_million = 60000000, cached_input_usd_micros_per_million = 800000, cache_write_usd_micros_per_million = 20000000 } }
+
+[providers.openrouter.models."gpt-6.3-astra".metadata.agent]
+profile = "gpt6"
+
 # GPT-6.2 Astra follows the GPT-6 Sol row. Prices from GET /api/v1/models on 2026-11-19; no cells yet.
 [providers.openrouter.models."gpt-6.2-astra"]
 display_name = "GPT-6.2 Astra (via OpenRouter)"
-aliases = ["astra", "gpt-astra"]
 api_model = "openai/gpt-6.2-astra"
 limits = { context_tokens = 1050000, max_output_tokens = 128000 }
 capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }

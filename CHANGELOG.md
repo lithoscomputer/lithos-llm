@@ -25,6 +25,18 @@ This project follows [Semantic Versioning](https://semver.org/).
   provider's advised wait from `Retry-After` or, for a 429 without one, the
   rate-limit reset headers. The client's own error path now goes through it.
 
+- The `astra` and `gpt-astra` aliases move to GPT-6.3 Astra, which OpenAI's
+  models page now names its flagship. OpenRouter gains a `gpt-6.3-astra`
+  row at its listed rates, the same as GPT-6.2 Astra's, so the aliases name
+  the same model there too. `gpt-6.2-astra` keeps its id.
+
+- OpenAI's `gpt-5.6-sol` takes OpenAI's current rates: $5/$30 per million
+  tokens, from $4/$20, with the cache, long-context, fast, and Flex rates
+  scaled to match. `claude-opus-4.8` no longer claims fast mode or carries
+  fast rates, because Anthropic's fast mode page lists only Fable 5.2, Mythos
+  5.2, Opus 5.5, and Opus 5. A fast request to Opus 4.8 now fails before
+  sending, as it does for other models without fast mode.
+
 - GPT-6.3 Astra (`gpt-6.3-astra`) joins the built-in catalog on OpenAI, at
   GPT-6.2 Astra's rates ($8/$40, 2x/1.5x above 272K input tokens) and with
   fast mode but neither Ultrafast nor Flex, from its model and pricing pages
