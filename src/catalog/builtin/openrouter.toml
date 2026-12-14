@@ -28,6 +28,9 @@
 # newest generally available model of the line: on 2026-11-23, Fable 5.2,
 # Sonnet 5.5, Haiku 5.5, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, and GPT-6
 # Luna. On 2026-12-12 the Astra aliases moved to GPT-6.3 Astra.
+#
+# DeepSeek V4.1 Flash 1214 was added on 2026-12-14 from the live listing,
+# probes, and recorded cells; see the comment above its row.
 
 schema_version = 1
 
@@ -422,6 +425,41 @@ limits = { context_tokens = 204800, max_output_tokens = 131072 }
 # JSON Schema on 2026-08-29; do not claim the combined capability.
 capabilities = { text = true, tools = true, reasoning = true, caching = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false } }
 pricing = { input_usd_micros_per_million = 300000, output_usd_micros_per_million = 1200000, cached_input_usd_micros_per_million = 60000 }
+
+# DeepSeek V4.1 Flash 1214, DeepSeek's December 14 checkpoint of V4.1 Flash,
+# from GET /api/v1/models and the model's endpoints on 2026-12-14, and live
+# probes and recorded cells the same day. It is not `deepseek-v4.1-flash`:
+# Venice and Particle serve the October 17 checkpoint under that id, and
+# OpenRouter's own undated `deepseek/deepseek-v4.1-flash` is the September
+# original (canonical slug `deepseek/deepseek-v4.1-flash-20260910`; this
+# one's is `-20261214`). Hosts joined during the day: by evening nine
+# endpoints served it, Inferact vLLM, Relace (fp4, and fp4 on a priority
+# tier), InferenceNet (fp8, and fp8 in the US), Parasail (fp8), Cloudflare,
+# DeepSeek, and Crusoe (fp8),
+# with output limits from 393,216 to 943,718 tokens; the row takes the
+# smallest. Inferact lists no `tools`, so OpenRouter sends requests with tools
+# to the others. Prices are the listing's, DeepSeek's off-peak rates; DeepSeek
+# doubles them on weekdays from 01:00 to 04:00 and 06:00 to 10:00 UTC, which a
+# row cannot express, and the other endpoints charge from $0.018 to $0.21 per
+# million input tokens. Responses carry OpenRouter's `usage.cost`, and the
+# body's `model` is the undated wire id.
+#
+# Probes and cells confirmed every flag: forced `required` and named tool
+# calls on a haiku prompt (Parasail and Cloudflare answered), strict JSON
+# Schema and JSON object output, temperature with top_p, a red PNG read as
+# "Red", and efforts low, high, and max, each with reasoning tokens; effort
+# `none` answered with no reasoning. Stop sequences held. Most recorded cells
+# were answered by DeepSeek's own API, the rest by Inferact and Relace.
+[providers.openrouter.models."deepseek-v4.1-flash-1214"]
+display_name = "DeepSeek V4.1 Flash 1214"
+api_model = "deepseek/deepseek-v4.1-flash-1214"
+limits = { context_tokens = 1048576, max_output_tokens = 393216 }
+capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, sampling = true, tool_choice = { required = true, named = true }, speed = { fast = false, economical = false }, reasoning_effort = { minimal = false, low = true, medium = false, high = true, xhigh = false, max = true } }
+protocol_options = { reasoning_effort_levels = true }
+pricing = { input_usd_micros_per_million = 150000, output_usd_micros_per_million = 600000, cached_input_usd_micros_per_million = 3000 }
+
+[providers.openrouter.models."deepseek-v4.1-flash-1214".metadata.agent]
+reasoning_by_default = true
 
 [providers.openrouter.models."deepseek-v4-pro"]
 display_name = "DeepSeek V4 Pro"

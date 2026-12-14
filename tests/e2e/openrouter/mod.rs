@@ -67,6 +67,7 @@ macro_rules! model_tests {
             gemini_3_5_flash "gemini-3.5-flash",
             mimo_v2_5_pro "mimo-v2.5-pro",
             minimax_m2_7 "minimax-m2.7",
+            deepseek_v4_1_flash_1214 "deepseek-v4.1-flash-1214",
             deepseek_v4_pro "deepseek-v4-pro",
             deepseek_v4_flash "deepseek-v4-flash",
             kimi_k3 "kimi-k3",

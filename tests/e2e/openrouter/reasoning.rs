@@ -52,6 +52,9 @@ mod effort_levels {
         deepseek_v4_flash_low "deepseek-v4-flash" Low,
         deepseek_v4_flash_high "deepseek-v4-flash" High,
         deepseek_v4_flash_max "deepseek-v4-flash" Max,
+        deepseek_v4_1_flash_1214_low "deepseek-v4.1-flash-1214" Low,
+        deepseek_v4_1_flash_1214_high "deepseek-v4.1-flash-1214" High,
+        deepseek_v4_1_flash_1214_max "deepseek-v4.1-flash-1214" Max,
         qwen_3_8_27b_low "qwen3.8-27b" Low,
         qwen_3_8_27b_medium "qwen3.8-27b" Medium,
         qwen_3_8_27b_xhigh "qwen3.8-27b" Xhigh,
@@ -115,6 +118,7 @@ mod round_trip {
         claude_fable_5 "claude-fable-5",
         grok_4_6 "grok-4.6",
         deepseek_v4_flash "deepseek-v4-flash",
+        deepseek_v4_1_flash_1214 "deepseek-v4.1-flash-1214",
     );
 
     /// Fable 5.1 takes no forced tool choice, so its round trip opens under
@@ -148,7 +152,11 @@ const HARD_PROMPT: &str = "A bookshop sells notebooks at $7 and pens at $3. Anna
 
 /// The roster rows fabro's catalog marks `reasoning_by_default`, where
 /// missing reasoning evidence is a failure rather than an observation.
-const REASONS_BY_DEFAULT: &[&str] = &["deepseek-v4-flash", "deepseek-v4-pro"];
+const REASONS_BY_DEFAULT: &[&str] = &[
+    "deepseek-v4-flash",
+    "deepseek-v4-pro",
+    "deepseek-v4.1-flash-1214",
+];
 
 async fn shows_reasoning_evidence(model: &str) -> TestResult {
     let Some(client) = openrouter::live_client() else {

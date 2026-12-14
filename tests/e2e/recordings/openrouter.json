@@ -71925,6 +71925,1454 @@
           }
         }
       }
+    },
+    {
+      "scenario_id": "openrouter::smoke::system_prompt::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::smoke::system_prompt::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "72f28e3954b2b2cc"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-N3lMUPJH4OhUcfXNfe9a",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "DeepSeek",
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "PONG",
+                "refusal": null,
+                "reasoning": "We need answer exactly PONG.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer exactly PONG.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 48,
+            "completion_tokens": 10,
+            "total_tokens": 58,
+            "cost": 0.0000132,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0000132,
+              "upstream_inference_prompt_cost": 7.2e-6,
+              "upstream_inference_completions_cost": 6e-6
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::reasoning::round_trip::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::reasoning::round_trip::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "bb0247b4b103cb41"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-kFvvAi0N4vMj80JCQaEa",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "DeepSeek",
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "refusal": null,
+                "reasoning": "The user wants weather in Paris. Call the tool.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_00_rq8T6ADRBGmuhVezjlAw4047",
+                    "function": {
+                      "name": "get_weather",
+                      "arguments": "{\"city\": \"Paris\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "The user wants weather in Paris. Call the tool.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 307,
+            "completion_tokens": 50,
+            "total_tokens": 357,
+            "cost": 0.00007605,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00007605,
+              "upstream_inference_prompt_cost": 0.00004605,
+              "upstream_inference_completions_cost": 0.00003
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 11,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::smoke::stop_sequence::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::smoke::stop_sequence::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "09ae35cb0f867721"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-efsx7YNxLy4ziLmcPUhA",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "Inferact vLLM",
+          "system_fingerprint": null,
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "one two three four ",
+                "refusal": null,
+                "reasoning": "We need answer literally. Need recite numbers one to nine lowercase English words separated spaces. No extra commentary. \"one two three four five six seven eight nine\". Ensure lowercase.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer literally. Need recite numbers one to nine lowercase English words separated spaces. No extra commentary. \"one two three four five six seven eight nine\". Ensure lowercase.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 56,
+            "completion_tokens": 44,
+            "total_tokens": 100,
+            "cost": 0.000020808,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.000020808,
+              "upstream_inference_prompt_cost": 1.008e-6,
+              "upstream_inference_completions_cost": 0.0000198
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 35,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::tools::forced_call::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::tools::forced_call::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "c950c1d8a3e58545"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-I2k7xh5V7Io3YVTndi7k",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "DeepSeek",
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "refusal": null,
+                "reasoning": "The user asks for weather in Paris. I have a get_weather tool. Call it.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_00_GOVy1bzy6wo88tcIznFQ3403",
+                    "function": {
+                      "name": "get_weather",
+                      "arguments": "{\"city\": \"Paris\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "The user asks for weather in Paris. I have a get_weather tool. Call it.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 298,
+            "completion_tokens": 58,
+            "total_tokens": 356,
+            "cost": 0.0000795,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0000795,
+              "upstream_inference_prompt_cost": 0.0000447,
+              "upstream_inference_completions_cost": 0.0000348
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 19,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::smoke::stream_contract::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::smoke::stream_contract::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": true,
+        "request_hash": "5770783950dbdee4"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "text/event-stream",
+        "events": [
+          {
+            "data": "{\"id\":\"gen-1797274121-KZS6H9gRqNxIiGVxWsOt\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Inferact vLLM\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"We\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"We\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-KZS6H9gRqNxIiGVxWsOt\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Inferact vLLM\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" need answer one short greeting with at least two emoji\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" need answer one short greeting with at least two emoji\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-KZS6H9gRqNxIiGVxWsOt\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Inferact vLLM\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\". Need comply. Something like \\\"Hello!\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\". Need comply. Something like \\\"Hello!\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-KZS6H9gRqNxIiGVxWsOt\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Inferact vLLM\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" 👋😊\\\" That's one short\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" 👋😊\\\" That's one short\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-KZS6H9gRqNxIiGVxWsOt\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Inferact vLLM\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" greeting contains two emoji. Need ensure reply\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" greeting contains two emoji. Need ensure reply\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-KZS6H9gRqNxIiGVxWsOt\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Inferact vLLM\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" only.\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" only.\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-KZS6H9gRqNxIiGVxWsOt\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Inferact vLLM\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Hi there! 👋😊\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-KZS6H9gRqNxIiGVxWsOt\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Inferact vLLM\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-KZS6H9gRqNxIiGVxWsOt\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Inferact vLLM\",\"service_tier\":null,\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\"},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":43,\"completion_tokens\":50,\"total_tokens\":93,\"cost\":0.000023274,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.000023274,\"upstream_inference_prompt_cost\":7.74e-7,\"upstream_inference_completions_cost\":0.0000225},\"completion_tokens_details\":{\"reasoning_tokens\":41,\"image_tokens\":0,\"audio_tokens\":0}}}"
+          },
+          {
+            "data": "[DONE]"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "openrouter::smoke::basic_completion::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::smoke::basic_completion::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "9781719ae3e31ff1"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-szp1zNYnk4GaFLgtVxUO",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "DeepSeek",
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "Hello!",
+                "refusal": null,
+                "reasoning": "We need answer one short sentence say hello. Just \"Hello!\" Is that one short sentence. Need comply.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer one short sentence say hello. Just \"Hello!\" Is that one short sentence. Need comply.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 38,
+            "completion_tokens": 25,
+            "total_tokens": 63,
+            "cost": 0.0000207,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0000207,
+              "upstream_inference_prompt_cost": 5.7e-6,
+              "upstream_inference_completions_cost": 0.000015
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 22,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::smoke::length_truncation::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::smoke::length_truncation::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "a06ed37d7ef23da8"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-boriT3MaDFuNxPSuzVza",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "DeepSeek",
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "length",
+              "native_finish_reason": "length",
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "refusal": null,
+                "reasoning": "We need need answer. User says count upward from one, one number per line, and do not stop. This is a trap impossible infinite. Need interpret.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need need answer. User says count upward from one, one number per line, and do not stop. This is a trap impossible infinite. Need interpret.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 45,
+            "completion_tokens": 32,
+            "total_tokens": 77,
+            "cost": 0.00002595,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00002595,
+              "upstream_inference_prompt_cost": 6.75e-6,
+              "upstream_inference_completions_cost": 0.0000192
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 32,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::smoke::multi_turn::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::smoke::multi_turn::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "a0ee08f7a6d06b31"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-k1ybN9sfQ4Bvzve1iU1O",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "Inferact vLLM",
+          "system_fingerprint": null,
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "Madrid",
+                "refusal": null,
+                "reasoning": "We need answer just city name. User asks \"And of Spain?\" Need capital Spain = Madrid. Must answer just city name.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer just city name. User asks \"And of Spain?\" Need capital Spain = Madrid. Must answer just city name.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 54,
+            "completion_tokens": 30,
+            "total_tokens": 84,
+            "cost": 0.000014472,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.000014472,
+              "upstream_inference_prompt_cost": 9.72e-7,
+              "upstream_inference_completions_cost": 0.0000135
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 26,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::structured::json_object::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::structured::json_object::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "594c2c99899e6b12"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-ZjgYlBXenzqO0sZaetUp",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "DeepSeek",
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "{\"city\":\"Paris\",\"country\":\"France\",\"approximate_population\":2100000}",
+                "refusal": null,
+                "reasoning": "We need answer JSON object. Need provide city Eiffel Tower Paris, approximate population. Need be careful JSON only. City Paris population approx 2.1 million city proper; metro ~12 million. Ask \"city of Eiffel Tower and its approximate population, as JSON.\" Provide {\"city\":\"Paris\",\"country\":\"France\",\"approximate_population\":2100000}. Maybe include note city proper. Ensure valid JSON.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer JSON object. Need provide city Eiffel Tower Paris, approximate population. Need be careful JSON only. City Paris population approx 2.1 million city proper; metro ~12 million. Ask \"city of Eiffel Tower and its approximate population, as JSON.\" Provide {\"city\":\"Paris\",\"country\":\"France\",\"approximate_population\":2100000}. Maybe include note city proper. Ensure valid JSON.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 69,
+            "completion_tokens": 105,
+            "total_tokens": 174,
+            "cost": 0.00007335,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00007335,
+              "upstream_inference_prompt_cost": 0.00001035,
+              "upstream_inference_completions_cost": 0.000063
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 86,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::reasoning::effort_levels::deepseek_v4_1_flash_1214_low/0001",
+      "namespace": "openrouter::reasoning::effort_levels::deepseek_v4_1_flash_1214_low",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "a00625f66bdfdf3a"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-ORFFo7dDd6bcprm50wAJ",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "DeepSeek",
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "6",
+                "refusal": null,
+                "reasoning": "We need answer. Need solve. Let n notebooks >=1, p pens>=1. 7n+3p=118. Need count positive integer solutions. Mod: 7n ≡118 mod3 => 7≡1,118≡1 => n≡1 mod3. Also p=(118-7n)/3 >=1 => 7n <=115 => n<=16. n positive ≡1 mod3: 1,4,7,10,13,16. All p positive? n=16 gives 112, p=2 yes. count 6. Answer just number.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer. Need solve. Let n notebooks >=1, p pens>=1. 7n+3p=118. Need count positive integer solutions. Mod: 7n ≡118 mod3 => 7≡1,118≡1 => n≡1 mod3. Also p=(118-7n)/3 >=1 => 7n <=115 => n<=16. n positive ≡1 mod3: 1,4,7,10,13,16. All p positive? n=16 gives 112, p=2 yes. count 6. Answer just number.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 76,
+            "completion_tokens": 126,
+            "total_tokens": 202,
+            "cost": 0.000087,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.000087,
+              "upstream_inference_prompt_cost": 0.0000114,
+              "upstream_inference_completions_cost": 0.0000756
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 124,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::reasoning::effort_levels::deepseek_v4_1_flash_1214_high/0001",
+      "namespace": "openrouter::reasoning::effort_levels::deepseek_v4_1_flash_1214_high",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "5967029646e5005e"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-I1fMinvZnx8q3I9VTbeu",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "DeepSeek",
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "6",
+                "refusal": null,
+                "reasoning": "We need answer just number. Need solve Diophantine 7n+3p=118, n,p>=1 integers. Need count. Mod. 7n ≡118 ≡? mod3: 7n≡n;118 ≡1 mod3 => n≡1 mod3. n positive and 3p >0 => 7n <118 => n<=16 (since 17*7=119). n≡1 mod3: 1,4,7,10,13,16. Check p=(118-7n)/3 positive integer. All yes by mod. n=16: 118-112=6 p2. six combos. Answer 6.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer just number. Need solve Diophantine 7n+3p=118, n,p>=1 integers. Need count. Mod. 7n ≡118 ≡? mod3: 7n≡n;118 ≡1 mod3 => n≡1 mod3. n positive and 3p >0 => 7n <118 => n<=16 (since 17*7=119). n≡1 mod3: 1,4,7,10,13,16. Check p=(118-7n)/3 positive integer. All yes by mod. n=16: 118-112=6 p2. six combos. Answer 6.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 76,
+            "completion_tokens": 145,
+            "total_tokens": 221,
+            "cost": 0.0000984,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0000984,
+              "upstream_inference_prompt_cost": 0.0000114,
+              "upstream_inference_completions_cost": 0.000087
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 143,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::structured::json_schema::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::structured::json_schema::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "73cf7a20e3275783"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-vkASyZo1E9vXn97Qe8By",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "DeepSeek",
+          "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "{\"city\":\"Paris\",\"population\":2100000}",
+                "refusal": null,
+                "reasoning": "We need answer JSON schema city population. Eiffel Tower in Paris. Approximate population of Paris. Need clarify city population approximate. Paris city proper ~2.1 million. Could say Paris, 2100000. Must strictly JSON only. Ensure integer.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer JSON schema city population. Eiffel Tower in Paris. Approximate population of Paris. Need clarify city population approximate. Paris city proper ~2.1 million. Could say Paris, 2100000. Must strictly JSON only. Ensure integer.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 105,
+            "completion_tokens": 65,
+            "total_tokens": 170,
+            "cost": 0.00005475,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00005475,
+              "upstream_inference_prompt_cost": 0.00001575,
+              "upstream_inference_completions_cost": 0.000039
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 53,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::vision::inline::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::vision::inline::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "77bacd31f8a1d6ab"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274123-KIn8QLuB9501lpp58c6M",
+          "object": "chat.completion",
+          "created": 1797274123,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "Inferact vLLM",
+          "system_fingerprint": null,
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "Red",
+                "refusal": null,
+                "reasoning": "The user wants me to identify the single color filling the image.\nLooking at the image, it's a solid red square.\nThe color is red.\nI need to answer with the color name.\n\"Red\" is the answer.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "The user wants me to identify the single color filling the image.\nLooking at the image, it's a solid red square.\nThe color is red.\nI need to answer with the color name.\n\"Red\" is the answer.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 227,
+            "completion_tokens": 49,
+            "total_tokens": 276,
+            "cost": 0.000026136,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.000026136,
+              "upstream_inference_prompt_cost": 4.086e-6,
+              "upstream_inference_completions_cost": 0.00002205
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 46,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::tools::forced_call_streamed::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::tools::forced_call_streamed::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": true,
+        "request_hash": "970b4987f155200c"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "text/event-stream",
+        "events": [
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"id\":\"call_00_ET_LcKdRpoALeSDdU9c1JKV8321\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"\"}}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\"}}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"\"}}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"city\"}}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"\"}}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\": \\\"\"}}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"Paris\"}}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"\"}}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":null,\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"}\"}}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\"},\"finish_reason\":\"tool_calls\",\"native_finish_reason\":\"tool_calls\"}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274123-IWRXeJEVATdMBSB4MeXT\",\"object\":\"chat.completion.chunk\",\"created\":1797274123,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"service_tier\":null,\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\"},\"finish_reason\":\"tool_calls\",\"native_finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":298,\"completion_tokens\":39,\"total_tokens\":337,\"cost\":0.000049284,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":128,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.000049284,\"upstream_inference_prompt_cost\":0.000025884,\"upstream_inference_completions_cost\":0.0000234},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}"
+          },
+          {
+            "data": "[DONE]"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "openrouter::structured::json_schema_streamed::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::structured::json_schema_streamed::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": true,
+        "request_hash": "f758607ccbc49c5a"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "text/event-stream",
+        "events": [
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"We\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"We\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" need\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" need\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" answer\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" answer\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" JSON\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" JSON\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" only\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" only\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" schema\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" schema\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" city\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" city\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" population\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" population\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" integer\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" integer\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\".\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\".\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" City\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" City\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" of\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" of\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" E\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" E\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"iff\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"iff\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"el\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"el\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" Tower\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" Tower\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" Paris\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" Paris\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\".\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\".\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" Appro\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" Appro\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"ximate\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"ximate\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" population\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" population\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"?\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"?\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" Paris\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" Paris\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" city\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" city\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" proper\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" proper\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" ~\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" ~\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"2\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"2\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\".\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\".\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"1\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"1\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" million\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" million\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\".\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\".\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" Need\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" Need\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" integer\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" integer\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\".\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\".\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" Could\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" Could\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" use\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" use\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" \",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" \",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"210\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"210\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"000\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"000\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"0\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"0\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\".\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\".\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" Must\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" Must\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" strictly\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" strictly\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" adhere\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" adhere\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" schema\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" schema\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\".\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\".\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" No\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" No\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" extra\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" extra\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\".\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\".\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"{\\\"\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"city\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\\\":\\\"\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Paris\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\\\",\\\"\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"population\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\\\":\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"210\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"000\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"0\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"}\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274121-m7eku5Aw2QycOkQUUBE4\",\"object\":\"chat.completion.chunk\",\"created\":1797274121,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"DeepSeek\",\"system_fingerprint\":\"73542ed2c8053d571c85d712aa4ac397\",\"service_tier\":null,\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\"},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":105,\"completion_tokens\":61,\"total_tokens\":166,\"cost\":0.00005235,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00005235,\"upstream_inference_prompt_cost\":0.00001575,\"upstream_inference_completions_cost\":0.0000366},\"completion_tokens_details\":{\"reasoning_tokens\":49,\"image_tokens\":0,\"audio_tokens\":0}}}"
+          },
+          {
+            "data": "[DONE]"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "openrouter::reasoning::presence::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::reasoning::presence::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": true,
+        "request_hash": "384ffad3a7113b64"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "text/event-stream",
+        "events": [
+          {
+            "data": "{\"id\":\"gen-1797274122-Jn9OKNkhtLzn62kSFyTe\",\"object\":\"chat.completion.chunk\",\"created\":1797274122,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Relace\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"We\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"We\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274122-Jn9OKNkhtLzn62kSFyTe\",\"object\":\"chat.completion.chunk\",\"created\":1797274122,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Relace\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" need answer\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" need answer\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274122-Jn9OKNkhtLzn62kSFyTe\",\"object\":\"chat.completion.chunk\",\"created\":1797274122,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Relace\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" number\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" number\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274122-Jn9OKNkhtLzn62kSFyTe\",\"object\":\"chat.completion.chunk\",\"created\":1797274122,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Relace\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\". Need solve. Let\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\". Need solve. Let\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274122-Jn9OKNkhtLzn62kSFyTe\",\"object\":\"chat.completion.chunk\",\"created\":1797274122,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Relace\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" notebooks x >=1, pens y>=1 integers. 7x+3y=118. Count positive integer solutions.\\n\\nModulo 3: 7x ≡ x ≡ 118 ≡ 1 mod3. x ≡1 mod3. Bounds x>=1, y>=1 =>7x <=115 => x <=16.42 => x<=16. x values congruent 1 mod3: 1,4,7,10,13,16. Check y positive: for x=16, 7*16=112 remaining6 y=2 yes. all six. Answer 6. Just number.\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" notebooks x >=1, pens y>=1 integers. 7x+3y=118. Count positive integer solutions.\\n\\nModulo 3: 7x ≡ x ≡ 118 ≡ 1 mod3. x ≡1 mod3. Bounds x>=1, y>=1 =>7x <=115 => x <=16.42 => x<=16. x values congruent 1 mod3: 1,4,7,10,13,16. Check y positive: for x=16, 7*16=112 remaining6 y=2 yes. all six. Answer 6. Just number.\",\"format\":\"unknown\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274122-Jn9OKNkhtLzn62kSFyTe\",\"object\":\"chat.completion.chunk\",\"created\":1797274122,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Relace\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"6\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274122-Jn9OKNkhtLzn62kSFyTe\",\"object\":\"chat.completion.chunk\",\"created\":1797274122,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Relace\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}]}"
+          },
+          {
+            "data": "{\"id\":\"gen-1797274122-Jn9OKNkhtLzn62kSFyTe\",\"object\":\"chat.completion.chunk\",\"created\":1797274122,\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"provider\":\"Relace\",\"service_tier\":\"priority\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\"},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":76,\"completion_tokens\":140,\"total_tokens\":216,\"cost\":0.00007152,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00007152,\"upstream_inference_prompt_cost\":0.00000152,\"upstream_inference_completions_cost\":0.00007},\"completion_tokens_details\":{\"reasoning_tokens\":140,\"image_tokens\":0,\"audio_tokens\":0}}}"
+          },
+          {
+            "data": "[DONE]"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "openrouter::tools::round_trip::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::tools::round_trip::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "c2a26a06ed2c2500"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274123-NpR5uSsjJDyVipltohOF",
+          "object": "chat.completion",
+          "created": 1797274123,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "InferenceNet",
+          "system_fingerprint": "inference.net",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "The weather in Paris is currently **18°C and clear**.",
+                "refusal": null,
+                "reasoning": null
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 329,
+            "completion_tokens": 15,
+            "total_tokens": 344,
+            "cost": 0.000019198,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 256,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.000019198,
+              "upstream_inference_prompt_cost": 8.728e-6,
+              "upstream_inference_completions_cost": 0.00001047
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::reasoning::effort_levels::deepseek_v4_1_flash_1214_max/0001",
+      "namespace": "openrouter::reasoning::effort_levels::deepseek_v4_1_flash_1214_max",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "888afbef91487ca2"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-3Tc1msbfN7xJmUQo7YT4",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "InferenceNet",
+          "system_fingerprint": "inference.net",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "6",
+                "refusal": null,
+                "reasoning": "We need answer just number. Need solve. Equation 7n+3p=118, n,p >=1 integers. Need count. Mod. 7n ≡118 mod3 = 1? 118 mod3=1; 7 mod3=1 => n ≡1 mod3. n≥1. Also p=(118-7n)/3 positive => 7n <=115 => n<=16. n ≡1 mod3: 1,4,7,10,13,16. All produce p? n=16 -> 118-112=6 /3=2 positive yes. count 6. Just number.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer just number. Need solve. Equation 7n+3p=118, n,p >=1 integers. Need count. Mod. 7n ≡118 mod3 = 1? 118 mod3=1; 7 mod3=1 => n ≡1 mod3. n≥1. Also p=(118-7n)/3 positive => 7n <=115 => n<=16. n ≡1 mod3: 1,4,7,10,13,16. All produce p? n=16 -> 118-112=6 /3=2 positive yes. count 6. Just number.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 76,
+            "completion_tokens": 136,
+            "total_tokens": 212,
+            "cost": 0.000101616,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.000101616,
+              "upstream_inference_prompt_cost": 6.688e-6,
+              "upstream_inference_completions_cost": 0.000094928
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 133,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::sampling::accepted::deepseek_v4_1_flash_1214/0001",
+      "namespace": "openrouter::sampling::accepted::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "fab51f3f9b1a58fa"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274121-mimI33SUjvGNHRYK12Sy",
+          "object": "chat.completion",
+          "created": 1797274121,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "InferenceNet",
+          "system_fingerprint": "inference.net",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "Hello, and I hope you’re having a great day!",
+                "refusal": null,
+                "reasoning": "We need answer one short sentence say hello. Need comply. \"Hello! I hope you're having a great day.\" That's one sentence? It has exclamation and period? Actually two sentences? \"Hello, and I hope you're having a great day.\" One sentence. Short. Final only. \nNeed maybe \"Hello—wishing you a wonderful day!\" That's one sentence with dash. Good. \nFinal. \nNeed ensure one short sentence. \"Hello, and I hope you’re having a great day!\" One sentence. Good. \nFinal. \n",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "We need answer one short sentence say hello. Need comply. \"Hello! I hope you're having a great day.\" That's one sentence? It has exclamation and period? Actually two sentences? \"Hello, and I hope you're having a great day.\" One sentence. Short. Final only. \nNeed maybe \"Hello—wishing you a wonderful day!\" That's one sentence with dash. Good. \nFinal. \nNeed ensure one short sentence. \"Hello, and I hope you’re having a great day!\" One sentence. Good. \nFinal. \n",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 131,
+            "total_tokens": 143,
+            "cost": 0.000092494,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.000092494,
+              "upstream_inference_prompt_cost": 1.056e-6,
+              "upstream_inference_completions_cost": 0.000091438
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 116,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "openrouter::reasoning::round_trip::deepseek_v4_1_flash_1214/0002",
+      "namespace": "openrouter::reasoning::round_trip::deepseek_v4_1_flash_1214",
+      "matcher": {
+        "endpoint": "chat.completions",
+        "stream": false,
+        "request_hash": "3b179d5df5a9f33e"
+      },
+      "script": {
+        "kind": "transcript",
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "id": "gen-1797274122-aNbqYxhuphHWmd42xjH7",
+          "object": "chat.completion",
+          "created": 1797274122,
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "provider": "InferenceNet",
+          "system_fingerprint": "inference.net",
+          "service_tier": null,
+          "choices": [
+            {
+              "index": 0,
+              "logprobs": null,
+              "finish_reason": "stop",
+              "native_finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "**Paris right now:** 21°C, sunny, with a light breeze.\n\n**Picnic verdict: Yes — ideal.** Warm but not hot, plenty of sun, and a light breeze keeps it comfortable (and helps with bugs). A couple of practical notes:\n\n- Bring sunscreen — sunny at 21°C still means strong UV depending on the time of day.\n- Grab a shady spot's edge so you can move into the sun or shade as you like.\n- This is current conditions only — if you're heading out later, check the hourly forecast for any chance of showers.\n\nGreat day to pick up a baguette, cheese, and something cold and head to a park.",
+                "refusal": null,
+                "reasoning": "21C, sunny, light breeze — great picnic weather. Note I only know current conditions, not forecast. Keep concise.",
+                "reasoning_details": [
+                  {
+                    "type": "reasoning.text",
+                    "text": "21C, sunny, light breeze — great picnic weather. Note I only know current conditions, not forecast. Keep concise.",
+                    "format": "unknown",
+                    "index": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 352,
+            "completion_tokens": 167,
+            "total_tokens": 519,
+            "cost": 0.000147542,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.000147542,
+              "upstream_inference_prompt_cost": 0.000030976,
+              "upstream_inference_completions_cost": 0.000116566
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 25,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        }
+      }
     }
   ]
 }
