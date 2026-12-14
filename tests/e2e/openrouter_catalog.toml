@@ -270,6 +270,13 @@ limits = { context_tokens = 204800, max_output_tokens = 131072 }
 # JSON Schema on 2026-08-29; do not claim the combined capability.
 capabilities = { text = true, tools = true, reasoning = true, caching = true, sampling = true, tool_choice = { required = true, named = true } }
 
+[providers.openrouter.models."deepseek-v4.1-flash-1214"]
+display_name = "DeepSeek V4.1 Flash 1214"
+api_model = "deepseek/deepseek-v4.1-flash-1214"
+limits = { context_tokens = 1048576, max_output_tokens = 393216 }
+capabilities = { text = true, images = true, tools = true, response_format = { json_object = true, json_schema = true }, reasoning = true, caching = true, sampling = true, tool_choice = { required = true, named = true } }
+protocol_options = { reasoning_effort_levels = true }
+
 [providers.openrouter.models."deepseek-v4-pro"]
 display_name = "DeepSeek V4 Pro"
 api_model = "deepseek/deepseek-v4-pro"
