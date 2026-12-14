@@ -6,6 +6,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- OpenRouter gains DeepSeek V4.1 Flash 1214 (`deepseek-v4.1-flash-1214`,
+  wire id `deepseek/deepseek-v4.1-flash-1214`), DeepSeek's December 14
+  checkpoint, at OpenRouter's listed $0.15/$0.60 per million tokens with
+  cache reads at $0.003. It takes no aliases: `deepseek-v4.1-flash` stays the
+  October 17 checkpoint that Venice and Particle serve. The row follows the
+  live listing and has no E2E cells yet.
+
 - The built-in catalog adds Claude Mythos 5.2 (`claude-mythos-5.2`) to the
   `anthropic` provider: Fable 5.2's limits, capabilities, and prices, fast
   mode included, for organizations Anthropic has verified. It takes no
